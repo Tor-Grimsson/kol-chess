@@ -13,7 +13,6 @@ tags:
 sources:
   - "@kolkrabbi/kol-chess/src"
   - "@kolkrabbi/kol-theme"
-  - src/pages/Analyse.jsx
   - src/engine
   - src/openings
 related:

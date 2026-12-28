@@ -1,4 +1,3 @@
-// Run: node --test src/stats/namedOpenings.test.js
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { computeNamedOpening, NAMED_OPENINGS } from './aggregate.js'
@@ -20,7 +19,6 @@ test('splits games I played from games played AT me', () => {
   const games = [
     game('Kings-Gambit-Accepted-Bishops-Gambit', 'white', 'win'),
     game('Kings-Gambit-Accepted-Bishops-Gambit', 'white', 'loss'),
-    // the opponent playing a King's Gambit at us — a different question, not merged
     game('Kings-Gambit-Accepted-Bishops-Gambit', 'black', 'win')
   ]
   const r = computeNamedOpening(games, KG)
@@ -55,13 +53,11 @@ test('variation label drops the family words, bare line reads as Main line', () 
   )
 })
 
-test('best/worst ignore small samples — a 2-game 100% is noise, not a strength', () => {
+test('best/worst ignore small samples: a 2-game 100% is noise, not a strength', () => {
   const games = [
-    // 30 games of a mediocre line
     ...Array.from({ length: 30 }, (_, i) =>
       game('Dutch-Defense-Classical', 'black', i < 15 ? 'win' : 'loss')
     ),
-    // 2 games of a "perfect" line — must not win `best`
     game('Dutch-Defense-Leningrad', 'black', 'win'),
     game('Dutch-Defense-Leningrad', 'black', 'win')
   ]

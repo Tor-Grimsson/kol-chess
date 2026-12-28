@@ -29,3 +29,5 @@ One idiom, the user's pick: FullscreenOverlay's X is the drawer trigger's bare n
 **Remainder here:** bump kol-component@0.152.0 + kol-theme@0.120.0; re-check the new-game sheet — X matches the drawer's, box edge on the column edge
 
 ✅ **Remainder executed 2026-09-01 same day:** kol-component ^0.152.0 + kol-theme ^0.120.0 bumped, `.vite` cleared. Shipped source verified: `variant="nav"` bare glyph, `.kol-overlay-close` `right: 0`. New-game-sheet phone re-check rides the next deploy.
+
+**Remainder here: none (2026-12-28).** The screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`), so the check that rode "the next deploy" has nothing to look at. Taken off on the user's word.

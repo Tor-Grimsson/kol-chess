@@ -47,3 +47,5 @@ theme ^0.120.1 → **^0.121.0**, installed, `node_modules/.vite` cleared. Instal
 verified line by line — `kol-components-shell.css:105` `translateX(-100%)`,
 `:122` trigger `top: 12 / right: 12` with no `[data-rail-drawer="open"]` translate,
 `NavRail.jsx:293` flat `left-0 … border-r`. On-device check rides the next deploy.
+
+**Remainder here: none (2026-12-28).** The screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`), so the check that rode "the next deploy" has nothing to look at. Taken off on the user's word.

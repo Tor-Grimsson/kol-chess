@@ -28,3 +28,5 @@ Mirrored, one behaviour, no side seam — you had no second opinion and a prop n
 **Remainder here:** bump kol-shell@0.34.0 + kol-theme@0.120.0; re-check the drawer at 390 — opens from the right, X at top-right screen edge in both states, scrim tap closes
 
 ✅ **Remainder executed 2026-09-01 same day:** kol-shell ^0.34.0 + kol-theme ^0.120.0 bumped, `.vite` cleared. Shipped CSS verified: off-canvas transform +100%, trigger `right: 12` both states, travel rule gone, scrim is a button. Phone re-check (drawer from the right, X top-right, scrim tap, long-title-under-X frame) rides the next deploy.
+
+**Remainder here: none (2026-12-28).** The screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`), so the check that rode "the next deploy" has nothing to look at. Taken off on the user's word.

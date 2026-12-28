@@ -33,3 +33,5 @@ from the receipt: the token WAS defined — in kol-framework's site-tier
 kol-brand-color.css, which an app-shell consumer never imports; retired from the
 chess pack rather than bound. Screen check (/ hero metrics + /stats chart titles in
 RG Narrow) rides the next deploy.
+
+**Remainder here: none (2026-12-28).** The screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`), so the check that rode "the next deploy" has nothing to look at. Taken off on the user's word.

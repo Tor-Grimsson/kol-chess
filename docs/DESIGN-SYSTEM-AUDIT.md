@@ -12,7 +12,6 @@ tags:
 sources:
   - "@kolkrabbi/kol-chess/src"
   - "@kolkrabbi/kol-theme"
-  - src/App.jsx
 related:
   - "[[documentation/00-overview/INDEX|overview]]"
   - "[[DESIGN-SYSTEM-AUDIT-2.0|brief 2.0]]"

@@ -25,21 +25,23 @@ Example:
 
 ## §1 — Built on the published KOL design system
 
-kol-chess runs on Vite + React 19 + Tailwind CSS v4 (pnpm) and depends on the published KOL design system: `@kolkrabbi/kol-theme` (tokens + CSS), `@kolkrabbi/kol-component`, `@kolkrabbi/kol-icons`. Started DS-free, then adopted the DS to consume `@kolkrabbi/kol-chess` (§2), which hard-requires it.
+kol-chess runs on Vite + React 19 + Tailwind CSS v4 (pnpm) and depends on the published KOL design system: `@kolkrabbi/kol-theme` (tokens + CSS), `@kolkrabbi/kol-component`, `@kolkrabbi/kol-icons`. Started without KOL, then adopted it for the chess parts (§2), which are built on it.
 
 **Consequence:** styling flows from KOL tokens/theme, not freestyle CSS. `index.css` must `@import "@kolkrabbi/kol-theme"`. Component chrome (buttons, dropdowns, tables) comes from `kol-component` — don't re-author what the DS provides.
 
-**Do not revisit** unless the app drops the KOL chess package.
+**Do not revisit** unless the app stops using KOL.
 
 ---
 
-## §2 — Chess system is consumed, not built
+## §2: The screens and the chess parts are here, the rest is KOL's
 
-The entire chess feature is the published npm package `@kolkrabbi/kol-chess` (v0.1.0, source in public `Tor-Grimsson/kol-ds`), rendered via `<ChessAnalysisLayout chessData={...} />`. We are a consumer — board, PGN playback, notation, variation tree, game archive, and the B2-CDN data adapter (`@kolkrabbi/kol-chess/data`) all live upstream.
+Every screen and brain of the app is in `src/` (built in kol-ds-ui's `apps/chess`, moved here 2026-12-28). The chess parts live in `src/chess/`: the board, the pieces, the notation, the player bars, the game cards, and their styles and `--chess-*` tokens in `src/chess/chess.css`. They were the KOL package `@kolkrabbi/kol-chess` until 2026-12-28 (last published 0.23.0); this app was its only user. Everything else comes from eight published packages: `@kolkrabbi/kol-component`, `kol-dashboards`, `kol-database`, `kol-framework`, `kol-icons`, `kol-search`, `kol-shell` and `kol-theme`. The archive's adapter is this repo's own, `src/data/sample-games.js`.
 
-**Consequence:** don't fork or vendor chess UI here — file board/playback/data changes against `Tor-Grimsson/kol-ds`. The package ships raw JSX + `import.meta.glob`, so it's Vite-locked and excluded from `optimizeDeps`; Tailwind must `@source` its `src`. No chess engine/evaluation ships — Stockfish-style analysis would be net-new, app-side.
+**Consequence:** a chess part's fault is fixed here, in `src/chess/`. A fault in a KOL package is fixed in kol-ds-ui and bumped here, never patched here. A screen wires data to parts and draws none of its own; a part that is not about chess is KOL's, never written here. The packages ship raw source, so every one stays in `optimizeDeps.exclude` and `resolve.dedupe` in `vite.config.js`, and every one that draws has an `@source` line in `src/index.css`.
 
-**Do not revisit** unless we outgrow the upstream package and need bespoke board logic.
+The engine, the model, the database and the games each have a live half and a sample half, switched by `LIVE` in `src/brains/mode.js`. It is `true` here.
+
+**Do not revisit** unless the app stops using KOL.
 
 ---
 

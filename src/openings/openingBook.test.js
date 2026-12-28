@@ -1,4 +1,3 @@
-// Run: node --test src/openings/openingBook.test.js
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Chess } from '../lib/rules.js'
@@ -37,7 +36,6 @@ test('deepestOpening returns the last named position up to the current ply', () 
     deepestOpening(index, snapshots, 4).name,
     'Scandinavian Defense: Mieses-Kotroc Variation'
   )
-  // past book: still the deepest name seen so far
   assert.equal(deepestOpening(index, snapshots, 5).ply, 4)
   assert.equal(deepestOpening(index, snapshots, 0), null)
 })

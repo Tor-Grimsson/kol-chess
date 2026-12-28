@@ -4,16 +4,6 @@ import { readFileSync } from 'node:fs'
 import { Chess } from '../lib/rules.js'
 import { encodeBoard, moveKey, normaliseRating, N_PLANES } from './personality.js'
 
-/* THE CROSS-LANGUAGE CHECK.
- *
- * `train/encoding.py` builds the tensors the model is trained on;
- * `personality.js` builds the tensor it is asked with. Nothing errors if they
- * disagree — the model just receives a board from a world it never saw. The
- * fixture holds positions encoded BY PYTHON, so this compares the two encoders
- * plane by plane rather than trusting them to have been written the same way.
- *
- * Regenerate with: train/.venv39/bin/python train/emit_js.py
- */
 const fixture = JSON.parse(readFileSync(new URL('./__fixtures__/encoding.json', import.meta.url)))
 const moves = JSON.parse(readFileSync(new URL('../../public/models/moves.json', import.meta.url)))
 
@@ -23,7 +13,7 @@ test('the fixture matches this build of the encoder', () => {
 })
 
 for (const c of fixture.cases) {
-  test(`board planes match Python — ${c.fen.split(' ').slice(0, 2).join(' ')}`, () => {
+  test(`board planes match Python: ${c.fen.split(' ').slice(0, 2).join(' ')}`, () => {
     const planes = encodeBoard(new Chess(c.fen))
     assert.equal(planes.length, c.planes.length, 'plane count')
     let firstBad = -1
@@ -40,7 +30,7 @@ for (const c of fixture.cases) {
     )
   })
 
-  test(`legal-move indices match Python — ${c.fen.split(' ').slice(0, 2).join(' ')}`, () => {
+  test(`legal-move indices match Python: ${c.fen.split(' ').slice(0, 2).join(' ')}`, () => {
     const chess = new Chess(c.fen)
     const flip = chess.turn() === 'b'
     const mine = chess

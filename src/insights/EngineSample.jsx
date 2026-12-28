@@ -1,29 +1,23 @@
 import { useCallback, useRef, useState } from 'react'
-import { Button, SectionText, Badge } from '@kolkrabbi/kol-component'
+import { Button, Badge, Progress, Table } from '@kolkrabbi/kol-component'
 import { loadMonthlyPgn, getMonthlySummary } from '../data/sample-games.js'
-import { runGameReview } from '../engine/reviewRunner.js'
+import { runGameReview } from '../brains/review.js'
 import { winPctOfLine } from '../engine/uci.js'
 import { positionsFromPgn, stratify, summarise } from './phaseSample.js'
 
-/* The one expensive thing on this page, and the only thing behind a button.
- *
- * Measured on this machine: d14 averages 376 ms per position, so the sample
- * sizes below cost roughly 1, 2 and 4 minutes. The whole archive would be about
- * seven days, which is why there is no "analyse everything" option — it is not
- * a setting anyone could use, so offering it would be a lie in a dropdown.
- *
- * Nothing here runs on page load. The user asks, the user waits, and the run
- * can be abandoned.
- */
-
 const ME = 'Biskupstunga'
 const SIZES = [
-  { n: 150, label: '150 positions · ~1 min' },
-  { n: 300, label: '300 positions · ~2 min' },
-  { n: 600, label: '600 positions · ~4 min' }
+  { n: 150, label: '150 positions, ~1 min' },
+  { n: 300, label: '300 positions, ~2 min' },
+  { n: 600, label: '600 positions, ~4 min' }
 ]
 
-/* Sample months at random, take their games, keep only my moves. */
+const PHASE_COLUMNS = [
+  { header: 'PHASE', accessor: 'label' },
+  { header: 'AVG LOSS', accessor: 'avgLoss', render: (p) => (p.avgLoss === null ? 'None' : `${p.avgLoss.toFixed(1)}%`) },
+  { header: 'WORST SAMPLED MOVE', accessor: 'worst', wrap: true, render: (p) => `${p.worst ? `${p.worst.san} at ply ${p.worst.ply}, gave up ${p.worst.loss.toFixed(1)}%` : 'None'}, ${p.samples} sampled` },
+]
+
 const gatherPool = async (targetGames) => {
   const months = getMonthlySummary()
     .filter((m) => m.total > 0)
@@ -57,7 +51,6 @@ const EngineSample = () => {
     setState({ status: 'gathering' })
 
     try {
-      /* enough games that a single long one cannot skew a phase */
       const { pool, games } = await gatherPool(Math.max(30, Math.ceil(count / 4)))
       if (controller.signal.aborted) return
       if (!pool.length) {
@@ -66,10 +59,6 @@ const EngineSample = () => {
       }
 
       const samples = stratify(pool, count)
-      /* Two searches per sampled move: the position before it and the position
-         after. The difference IS the question — how much did MY move cost —
-         and it cannot be read from one search. That doubles the budget, which
-         is why the sizes above are quoted at the doubled cost. */
       const fens = samples.flatMap((s) => [s.fenBefore, s.fenAfter])
 
       setState({ status: 'running', done: 0, total: fens.length, games })
@@ -81,8 +70,6 @@ const EngineSample = () => {
       })
       if (controller.signal.aborted) return
 
-      /* win% is white-perspective; flip it for my black games so a "drop" is
-         always a loss from MY side. */
       const drops = samples.map((s, i) => {
         const before = winPctOfLine(positions[i * 2]?.lines?.[0] ?? {})
         const after = winPctOfLine(positions[i * 2 + 1]?.lines?.[0] ?? {})
@@ -103,20 +90,16 @@ const EngineSample = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <SectionText
-        headline="Where the points go"
-        headlineAs="h3"
-        headlineSize="heading-05"
-        body="An engine pass over a random sample of my own moves, split by phase. Each sampled move costs two d14 searches — the position before it and after it — because the size of the drop across my move is the whole measurement. Measured at 376 ms per search on this machine, which is also why the whole archive is not an option: it would take about a week."
-        bodyClass="kol-mono-12 text-fg-64"
-        gap="gap-2"
-      />
+    <>
+      <h3>Where the points go</h3>
+      <p>
+        An engine pass over a random sample of my own moves, split by phase. Each sampled move costs two d14 searches, the position before it and after it, because the size of the drop across my move is the whole measurement. Measured at 376 ms per search on this machine, which is also why the whole archive is not an option: it would take about a week.
+      </p>
 
       {state.status === 'idle' && (
         <div className="flex flex-wrap gap-2">
           {SIZES.map((s) => (
-            <Button key={s.n} variant="secondary" size="sm" onClick={() => run(s.n)}>
+            <Button key={s.n} size="xs" onClick={() => run(s.n)}>
               {s.label}
             </Button>
           ))}
@@ -124,24 +107,14 @@ const EngineSample = () => {
       )}
 
       {state.status === 'gathering' && (
-        <p className="kol-mono-12 text-fg-64">Fetching games…</p>
+        <p>Fetching games…</p>
       )}
 
       {state.status === 'running' && (
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3">
-            <div className="h-2 flex-1 overflow-hidden rounded-sm border border-fg-08">
-              <div
-                className="h-full bg-fg-64 transition-[width]"
-                style={{ width: `${(state.done / state.total) * 100}%` }}
-              />
-            </div>
-            <span className="kol-mono-12 text-fg-64">
-              {state.done}/{state.total}
-            </span>
-          </div>
+          <Progress value={state.done} max={state.total} caption />
           <div>
-            <Button variant="ghost" size="sm" onClick={stop}>
+            <Button variant="ghost" size="xs" onClick={stop}>
               Stop
             </Button>
           </div>
@@ -149,7 +122,7 @@ const EngineSample = () => {
       )}
 
       {state.status === 'error' && (
-        <p className="kol-mono-12 text-fg-64">{state.message}</p>
+        <p>{state.message}</p>
       )}
 
       {state.status === 'done' && (
@@ -159,44 +132,20 @@ const EngineSample = () => {
               {state.count} moves over {state.games} games
             </Badge>
           </div>
-          {/* same scroll treatment as the autopsy rows */}
-          <div className="flex flex-col overflow-x-auto">
-            <div className="grid min-w-[28rem] grid-cols-[8rem_6rem_1fr] gap-2 border-b border-oq-08 pb-2">
-              <span className="kol-helper-12 text-fg-48">PHASE</span>
-              <span className="kol-helper-12 text-fg-48">AVG LOSS</span>
-              <span className="kol-helper-12 text-fg-48">WORST SAMPLED MOVE</span>
-            </div>
-            {state.phases.map((p) => (
-              <div
-                key={p.key}
-                className="grid min-w-[28rem] grid-cols-[8rem_6rem_1fr] items-baseline gap-2 border-b border-oq-08 py-2"
-              >
-                <span className="kol-mono-12">{p.label}</span>
-                <span className="kol-mono-12">
-                  {p.avgLoss === null ? '—' : `${p.avgLoss.toFixed(1)}%`}
-                </span>
-                <span className="kol-mono-12 text-fg-64">
-                  {p.worst
-                    ? `${p.worst.san} at ply ${p.worst.ply} — gave up ${p.worst.loss.toFixed(1)}%`
-                    : '—'}
-                  <span className="text-fg-48"> · {p.samples} sampled</span>
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="kol-mono-12 text-fg-48">
+          <Table className="mt-4" columns={PHASE_COLUMNS} rows={state.phases.map((p) => ({ ...p, id: p.key }))} />
+          <p className="mt-4">
             Loss is win-probability given up across one of my own moves, from my side. It is a
             sample, so treat the ordering of the phases as the finding and the exact figures as
-            approximate — a second run will not reproduce them to the decimal.
+            approximate: a second run will not reproduce them to the decimal.
           </p>
           <div>
-            <Button variant="ghost" size="sm" onClick={() => setState({ status: 'idle' })}>
+            <Button variant="ghost" size="xs" onClick={() => setState({ status: 'idle' })}>
               Run again
             </Button>
           </div>
         </>
       )}
-    </div>
+    </>
   )
 }
 

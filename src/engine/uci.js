@@ -1,7 +1,5 @@
 import { Chess } from '../lib/rules.js'
 
-// Parse one UCI `info` line → {depth, multipv, cp, mate, pv} or null for anything else.
-// Scores are from the side-to-move's perspective (UCI convention).
 export const parseInfoLine = (line) => {
   if (!line.startsWith('info ') || !line.includes(' pv ')) return null
   const tokens = line.split(/\s+/)
@@ -33,13 +31,11 @@ export const parseInfoLine = (line) => {
   return result
 }
 
-// Side-to-move score → white-perspective centipawns (mate folded to ±10000).
 export const toWhiteCp = ({ cp, mate }, sideToMove) => {
   const raw = mate !== null && mate !== undefined ? Math.sign(mate) * 10000 : cp
   return sideToMove === 'w' ? raw : -raw
 }
 
-// UCI move list → SAN line, stopping at the first illegal token.
 export const uciToSan = (fen, uciMoves, limit = 8) => {
   const chess = new Chess(fen)
   const sans = []
@@ -58,7 +54,6 @@ export const uciToSan = (fen, uciMoves, limit = 8) => {
   return sans
 }
 
-// Eval swing (mover's perspective) → classification tag.
 export const classifyMove = (prevWhiteCp, currWhiteCp, moverIsWhite) => {
   const loss = moverIsWhite ? prevWhiteCp - currWhiteCp : currWhiteCp - prevWhiteCp
   if (loss >= 300) return 'blunder'
@@ -67,24 +62,14 @@ export const classifyMove = (prevWhiteCp, currWhiteCp, moverIsWhite) => {
   return null
 }
 
-/* ────────────────────────── Game review math ──────────────────────────
- * Lichess win%/accuracy model, constants cribbed from Chesskit
- * (GuillaumeSD/Chesskit src/lib/engine/helpers — itself sourcing lila).
- * Review lines are WHITE-perspective: { cp, mate, pv } with cp/mate
- * already normalized (mate kept separate, NOT folded to ±10000).
- */
-
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
-// White-perspective line → win% for white. Mate is exact 100/0.
 export const winPctOfLine = ({ cp, mate }) => {
   if (mate !== null && mate !== undefined) return mate > 0 ? 100 : 0
   const winChances = 2 / (1 + Math.exp(-0.00368208 * clamp(cp, -1000, 1000))) - 1
   return 50 + 50 * winChances
 }
 
-// Per-move accuracy from consecutive white-perspective win%s (index 0 = start).
-// Lichess AccuracyPercent.scala formula, + Chesskit's +1 bonus, clamped [0,100].
 export const moveAccuracies = (winPcts) =>
   winPcts.slice(1).map((winPct, index) => {
     const isWhiteMove = index % 2 === 0
@@ -95,7 +80,6 @@ export const moveAccuracies = (winPcts) =>
     return clamp(raw + 1, 0, 100)
   })
 
-// Volatility weights: stddev of win% over a sliding window, clamped [0.5, 12].
 export const accuracyWeights = (winPcts) => {
   const windowSize = clamp(Math.ceil(winPcts.length / 10), 2, 8)
   const half = Math.round(windowSize / 2)
@@ -114,7 +98,6 @@ export const accuracyWeights = (winPcts) => {
   return weights
 }
 
-// Per-side game accuracy: mean of volatility-weighted mean + harmonic mean.
 export const gameAccuracy = (winPcts) => {
   const accuracies = moveAccuracies(winPcts)
   const weights = accuracyWeights(winPcts)
@@ -130,8 +113,6 @@ export const gameAccuracy = (winPcts) => {
   return { white: forSide(0), black: forSide(1) }
 }
 
-/* ── Brilliant/great support (ported from Chesskit src/lib/chess.ts) ── */
-
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 
 const uciMoveParams = (uci) => ({
@@ -140,7 +121,6 @@ const uciMoveParams = (uci) => ({
   promotion: uci.slice(4, 5) || undefined
 })
 
-// White-minus-black material in pawns.
 export const materialDiff = (fen) => {
   const board = new Chess(fen).board().flat()
   return board.reduce((acc, square) => {
@@ -150,7 +130,6 @@ export const materialDiff = (fen) => {
   }, 0)
 }
 
-// Played move sheds material along the forced capture sequence → sacrifice.
 export const isPieceSacrifice = (fen, playedUci, bestLinePvToPlay) => {
   if (!bestLinePvToPlay.length) return false
   const game = new Chess(fen)
@@ -174,7 +153,6 @@ export const isPieceSacrifice = (fen, playedUci, bestLinePvToPlay) => {
     }
   }
 
-  // Cancel out even exchanges; a pawn-only imbalance of ≤1 isn't a sacrifice.
   for (const piece of captured.w.slice(0)) {
     const i = captured.b.indexOf(piece)
     if (i !== -1) {
@@ -193,7 +171,6 @@ export const isPieceSacrifice = (fen, playedUci, bestLinePvToPlay) => {
   return (whiteToPlay ? diff : -diff) < 0
 }
 
-// Two consecutive moves land on the same occupied square → simple recapture.
 export const isSimpleRecapture = (fenTwoMovesAgo, [firstUci, secondUci]) => {
   const first = uciMoveParams(firstUci)
   const second = uciMoveParams(secondUci)
@@ -201,18 +178,12 @@ export const isSimpleRecapture = (fenTwoMovesAgo, [firstUci, secondUci]) => {
   return Boolean(new Chess(fenTwoMovesAgo).get(first.to))
 }
 
-/* ── Full review classification (ported from Chesskit moveClassification.ts) ── */
-
 const isLosingOrAlternateWinning = (winPct, altWinPct, isWhiteMove) => {
   const isLosing = isWhiteMove ? winPct < 50 : winPct > 50
   const altWinning = isWhiteMove ? altWinPct > 97 : altWinPct < 3
   return isLosing || altWinning
 }
 
-// positions: [{ lines: [{cp, mate, pv}], bestMove }] white-perspective, index-aligned
-// with fens/inBook (index 0 = start). uciMoves[i] produced positions[i+1].
-// Returns one classification per move: 'book' | 'forced' | 'brilliant' | 'great' |
-// 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder'.
 export const classifyReviewMoves = (positions, uciMoves, fens, inBook) => {
   const winPcts = positions.map((p) => winPctOfLine(p.lines[0]))
 
@@ -234,7 +205,6 @@ export const classifyReviewMoves = (positions, uciMoves, fens, inBook) => {
     if (altWinPct !== undefined && winDiff >= -2) {
       const acceptable = !isLosingOrAlternateWinning(winPct, altWinPct, isWhiteMove)
 
-      // brilliant: a sound piece sacrifice
       if (
         acceptable &&
         isPieceSacrifice(fens[index - 1], playedMove, positions[index].lines[0]?.pv ?? [])
@@ -242,7 +212,6 @@ export const classifyReviewMoves = (positions, uciMoves, fens, inBook) => {
         return 'brilliant'
       }
 
-      // great: turned the game around, or the only good move (skip simple recaptures)
       const isRecapture =
         index > 1 && isSimpleRecapture(fens[index - 2], [uciMoves[moveIdx - 1], playedMove])
       if (acceptable && !isRecapture) {

@@ -29,6 +29,7 @@ docs/.obsidian/
 # Agent boot symlink (scaffold-llm-context)
 LLM_RULES.md
 _tmp/
+_local/
 
 # ephemeral: /kol-goal loop state (session-keyed)
 .kol/llm-context/.active-goal-*.md

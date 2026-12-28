@@ -19,3 +19,5 @@ arms it persistently in every repo that has an `outbox/`, on that promise.
 **Remainder here:** none — the fix is entirely in `~/.dotfiles/bin/lobby`.
 When it ships, this repo's boot watch simply stops holding a process; no
 change is needed in kol-chess.
+
+**Synced 2026-12-28:** ⚫ `retired` in dotfiles on 2026-08-30 (`~/.dotfiles/lobby/archive/lobby-watch-exit-when-idle.md`). **Remainder here: none.**

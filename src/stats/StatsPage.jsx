@@ -1,39 +1,39 @@
-import { useEffect, useMemo, useState } from 'react'
-import { loadFullDataset } from '../data/sample-games.js'
+import { useMemo, useState } from 'react'
 import {
-  DashboardGrid,
-  GridCard,
-  DashMetricCard,
-  DashChartCard,
-  DashTableCard,
-  DashStackedBarCard,
+  CalendarHeatmap,
+  Card,
+  DeltaBadge,
+  Legend,
   LineChart,
-  DonutChart,
-  Sparkline,
-  Heatmap,
+  PALETTE,
+  ProportionBar,
+  RankedList,
+  StatTiles,
+  TopStats,
+  TrendChart,
   formatPercent
 } from '@kolkrabbi/kol-dashboards'
-import { computeStats } from './aggregate'
-import PageHeader from '../PageHeader'
+import { IconLoader } from '@kolkrabbi/kol-icons'
+import { Item, MenuDropdown, Text, ToggleGroup } from '@kolkrabbi/kol-component'
+import { PhoneCaption, PhoneCard, PhoneFigures, PhoneRow, PhoneStepper, PhoneTable, PhoneTabs, PhoneValueRow } from '@kolkrabbi/kol-shell'
+import { ALL, dateOf } from '../lib/games.js'
+import FilterPhone from '../screens/FilterPhone.jsx'
+import StatsScope, { capital } from './StatsScope.jsx'
+import { ChessResultBar, ChessResultMark } from '../chess/index.js'
+import { RESULT_LABEL } from '../lib/search.js'
+import { computeRatingRecords, computeTotals } from './aggregate'
 
-const GREEN = 'var(--kol-palette-green)'
-const RED = 'var(--kol-palette-red)'
-const BLUE = 'var(--kol-palette-blue)'
-const YELLOW = 'var(--kol-palette-yellow)'
+const SERIES = PALETTE[0]
+const MUTED = 'color-mix(in srgb, currentColor 32%, transparent)'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// '2019-11' → 'Nov 2019'
-const monthLabel = (month) => {
-  if (!month) return '—'
+export const monthLabel = (month) => {
+  if (!month) return 'None'
   const [y, m] = month.split('-')
   return `${MONTHS[Number(m) - 1]} ${y}`
 }
 
-/* The footer line under a pillar: best and worst variation (min 25 games, so a
- * lucky 2-game line cannot claim either), then the rating-band trend read as a
- * single sentence — first band to last, which is the question that matters for a
- * repertoire: does it still work when the opposition gets stronger? */
 const bandTrend = (o) => {
   const bands = o.byBand.filter((b) => b.games >= 25)
   const parts = []
@@ -46,297 +46,402 @@ const bandTrend = (o) => {
     const verb = delta >= 3 ? 'holds up' : delta <= -3 ? 'falls away' : 'holds flat'
     parts.push(`${verb} with rating: ${lo.band} ${formatPercent(lo.scorePct)} → ${hi.band} ${formatPercent(hi.scorePct)}`)
   }
-  return parts.join(' · ') || undefined
+  return parts.join(', ') || undefined
 }
 
-const recordCell = (t) => `${t.win}–${t.loss}–${t.draw}`
+const recordCell = (t) => (t ? `${t.win}–${t.loss}–${t.draw}` : 'None')
 
-const OPENING_COLUMNS = [
-  { header: 'OPENING', accessor: 'family', className: 'kol-table-cell-text', render: (r) => <span>{r.family}</span> },
-  { header: 'GAMES', accessor: 'games', className: 'kol-table-cell-text', render: (r) => <span>{r.games.toLocaleString()}</span> },
-  { header: 'W–L–D', accessor: 'record', className: 'kol-table-cell-text', render: (r) => <span className="kol-table-token bg-fg-08">{recordCell(r)}</span> },
-  { header: 'SCORE', accessor: 'scorePct', className: 'kol-table-cell-text', render: (r) => <span>{formatPercent(r.scorePct)}</span> }
+const RECORD_COLUMNS = [
+  { label: 'Games', value: (r) => r.games.toLocaleString() },
+  { label: 'W–L–D', width: '14ch', value: recordCell },
+  { label: 'Score', value: (r) => formatPercent(r.scorePct) }
 ]
 
-/* Variation rows under a repertoire pillar. Same grammar as OPENING_COLUMNS,
- * but the first column is the variation inside the family, not the family. */
-const VARIATION_COLUMNS = [
-  { header: 'VARIATION', accessor: 'label', className: 'kol-table-cell-text', render: (r) => <span>{r.label}</span> },
-  { header: 'GAMES', accessor: 'games', className: 'kol-table-cell-text', render: (r) => <span>{r.games.toLocaleString()}</span> },
-  { header: 'W–L–D', accessor: 'record', className: 'kol-table-cell-text', render: (r) => <span className="kol-table-token bg-fg-08">{recordCell(r)}</span> },
-  { header: 'SCORE', accessor: 'scorePct', className: 'kol-table-cell-text', render: (r) => <span>{formatPercent(r.scorePct)}</span> }
+const recordRows = (list, name) => list.map((r) => ({ ...r, key: r[name], label: r[name], value: r.games }))
+
+export const STAT_SECTIONS = [
+  ['stat-rating', 'Rating over time'],
+  ['stat-totals', 'Totals'],
+  ['stat-highlights', 'Highlights'],
+  ['stat-faced', 'Average opponent rating'],
+  ['stat-games', 'Games played'],
+  ['stat-win', 'Win rate'],
+  ['stat-results', 'Results'],
+  ['stat-colour', 'By colour'],
+  ['stat-time', 'Time classes'],
+  ['stat-end', 'How games end'],
+  ['stat-activity', 'Activity'],
+  ['stat-open-white', 'Openings as White'],
+  ['stat-open-black', 'Openings as Black'],
+  ['stat-opponents', 'Most frequent opponents'],
 ]
 
-const OPPONENT_COLUMNS = [
-  { header: 'OPPONENT', accessor: 'username', className: 'kol-table-cell-text', render: (r) => <span>{r.username}</span> },
-  { header: 'GAMES', accessor: 'games', className: 'kol-table-cell-text', render: (r) => <span>{r.games}</span> },
-  { header: 'W–L–D', accessor: 'record', className: 'kol-table-cell-text', render: (r) => <span className="kol-table-token bg-fg-08">{recordCell(r)}</span> },
-  { header: 'SCORE', accessor: 'scorePct', className: 'kol-table-cell-text', render: (r) => <span>{formatPercent(r.scorePct)}</span> }
+export const statsSpan = (stats) => `${monthLabel(stats.span.from)} to ${monthLabel(stats.span.to)}, ${stats.totals.rated.toLocaleString()} rated`
+
+const monthStart = (month) => {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(y, m - 1, 1).getTime()
+}
+
+const nextMonth = (month) => {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(y, m, 1).getTime()
+}
+
+const toMonth = (ms) => {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+const seriesOf = (games) => {
+  const byMonth = new Map()
+  for (const g of games) {
+    if (!g.month) continue
+    if (!byMonth.has(g.month)) byMonth.set(g.month, [])
+    byMonth.get(g.month).push(g)
+  }
+  const months = [...byMonth.keys()].sort()
+  const over = (value) => months.map((x) => ({ x, y: value(byMonth.get(x)) })).filter((p) => p.y != null)
+  return {
+    'stat-games': over((list) => list.length),
+    'stat-win': over((list) => computeTotals(list).winPct),
+    'stat-best': over((list) => computeRatingRecords(list).bestWin?.opponent.rating)
+  }
+}
+
+const whole = (v) => Math.round(v).toLocaleString()
+
+const HEAD = {
+  'stat-games': { title: 'Games played', fmt: whole, color: PALETTE[0] },
+  'stat-win': { title: 'Win rate', fmt: formatPercent, color: PALETTE[1] },
+  'stat-best': { title: 'Best win', fmt: whole, color: PALETTE[3] }
+}
+
+export const HEAD_TILES = Object.keys(HEAD)
+
+const SPAN = {
+  full: 'min-w-0 lg:col-span-6',
+  half: 'min-w-0 lg:col-span-3',
+  wide: 'min-w-0 lg:col-span-6 xl:col-span-3'
+}
+
+const Split = ({ segments }) => (
+  <>
+    <ProportionBar className="gap-0! overflow-hidden rounded-full" segments={segments} />
+    <Legend variant="dots" className="kol-dash-text pt-3" items={segments.map((s) => ({ ...s, value: s.value.toLocaleString() }))} />
+  </>
+)
+
+export const RANGES = [['7', '7D'], ['30', '30D'], ['90', '90D'], ['365', '1Y'], [ALL, 'All']].map(([value, label]) => ({ value, label }))
+const SIDES = [[ALL, 'All'], ['white', 'White'], ['black', 'Black']].map(([value, label]) => ({ value, label }))
+
+const dayLabel = (day) => {
+  const [y, m, d] = day.split('-')
+  return `${d ? `${Number(d)} ` : ''}${MONTHS[Number(m) - 1]} ${y}`
+}
+
+const share = (n, totals) => formatPercent(totals.games ? (n / totals.games) * 100 : 0)
+
+const ratingTile = (o) => [{ key: 'rating', label: `${capital(o.timeClass)} rating`, value: String(o.rating ?? 'None'), color: PALETTE[2],
+  delta: <DeltaBadge kind="rate" lowerIsBetter={false} now={o.rating} then={o.then} /> }]
+
+const figuresOf = (o) => [
+  { key: 'peak', label: 'Highest rating', value: String(o.peak?.player.rating ?? 'None') },
+  { key: 'win', label: 'Win rate', value: formatPercent(o.period.winPct) },
+  { key: 'score', label: 'Score', value: formatPercent(o.period.scorePct) },
 ]
 
-const StatsPage = () => {
-  const [games, setGames] = useState(null)
-  const [error, setError] = useState(null)
+const totalTiles = ({ totals }) => [
+  { key: 'games', label: 'Games', value: totals.games.toLocaleString(), mark: <IconLoader name="board-solid" size={20} className="shrink-0 text-oq-64" /> },
+  { key: 'win', label: 'Wins', value: totals.win.toLocaleString(), mark: <ChessResultMark result="win" />, note: share(totals.win, totals) },
+  { key: 'draw', label: 'Draws', value: totals.draw.toLocaleString(), mark: <ChessResultMark result="draw" />, note: share(totals.draw, totals) },
+  { key: 'loss', label: 'Losses', value: totals.loss.toLocaleString(), mark: <ChessResultMark result="loss" />, note: share(totals.loss, totals) },
+]
 
-  useEffect(() => {
-    let alive = true
-    loadFullDataset()
-      .then((data) => {
-        if (!alive) return
-        if (!data?.length) setError('Dataset came back empty — CDN unreachable?')
-        else setGames(data)
-      })
-      .catch((err) => alive && setError(err.message))
-    return () => {
-      alive = false
-    }
-  }, [])
+const highlightRows = (o) => [
+  { key: 'peak', icon: 'arrow-up', label: 'Highest rating', note: o.sidePeak && dayLabel(dateOf(o.sidePeak)), value: o.sidePeak?.player.rating ?? 'None' },
+  { key: 'best', icon: 'medal', label: 'Best win', note: o.bestWin?.opponent?.username, value: o.bestWin?.opponent.rating ?? 'None' },
+  { key: 'streak', icon: 'fire', label: 'Best win streak', value: o.winStreak },
+]
 
-  const stats = useMemo(() => (games ? computeStats(games) : null), [games])
+const facedRows = ({ faced }) => [
+  { key: 'all', icon: 'board-solid', label: 'All games', value: faced.all ?? 'None' },
+  { key: 'win', icon: 'plus', label: 'When you win', value: faced.win ?? 'None' },
+  { key: 'draw', icon: 'equal', label: 'When you draw', value: faced.draw ?? 'None' },
+  { key: 'loss', icon: 'minus', label: 'When you lose', value: faced.loss ?? 'None' },
+]
+
+/** The rating's line. The labels at its left are the values at the foot, the middle and the top of the drawing, which stands an eighth of its span clear of either edge. */
+const RatingLine = ({ line, height }) => {
+  const values = line.map((p) => p.y)
+  const low = Math.min(...values)
+  const high = Math.max(...values)
+  const clear = (high - low) / 8
+  return (
+    <LineChart showArea showDots={line.length === 1} height={height}
+      series={[{ color: PALETTE[2], data: line.map((p) => ({ x: dayLabel(p.x), y: p.y })) }]}
+      yLabels={high > low ? [low - clear, (low + high) / 2, high + clear].map((v) => String(Math.round(v))) : [String(low)]}
+      xLabels={(line.length > 2 ? [line[0], line[line.length >> 1], line.at(-1)] : line).map((p) => dayLabel(p.x))} />
+  )
+}
+
+/**
+ * StatsOverview: the top of Statistics at a desk, in the order of his phone pictures: the scope, the rating with its
+ * change, the ranges, the line, three figures, the colour, the totals, then two lists.
+ *
+ * @param {Object}    o         `computeOverview`'s figures
+ * @param {Array}     scopes    `computeScopes`' time classes
+ * @param {Object}    filter    `NO_FILTER`'s shape
+ * @param {Function}  onChange  `(filter) => void`
+ * @param {string}    [note]    what to say in place of the figures when no game is left
+ */
+export const StatsOverview = ({ o, scopes, filter, onChange, note }) => (
+  <div className="flex flex-col gap-6 pb-(--kol-gap-wall-grid)" data-stats-overview>
+    <StatsScope scopes={scopes} value={filter.timeClass} onChange={(timeClass) => onChange({ ...filter, timeClass })} />
+    <div id="stat-rating" className="flex flex-wrap items-end justify-between gap-4">
+      <div data-block="rating"><StatTiles size="xl" columns="grid-cols-1" items={ratingTile(o)} /></div>
+      <div data-block="range">
+        <ToggleGroup size="md" ariaLabel="Period" options={RANGES} value={filter.from === ALL && filter.to === ALL ? filter.days : null}
+          onChange={(days) => onChange({ ...filter, days, from: ALL, to: ALL })} />
+      </div>
+    </div>
+    {note && <Text as="p" variant="help" ink="body">{note}</Text>}
+    {!note && (
+      <>
+        {o.line.length > 0 && <div data-block="line"><RatingLine line={o.line} height={280} /></div>}
+        <div data-block="figures"><StatTiles columns="grid-cols-3" items={figuresOf(o).map((f) => ({ ...f, color: PALETTE[2] }))} /></div>
+        <div data-block="side"><ToggleGroup size="lg" variant="segmented" className="w-full" ariaLabel="Colour" options={SIDES} value={filter.colour} onChange={(colour) => onChange({ ...filter, colour })} /></div>
+        <div id="stat-totals" data-block="totals"><StatTiles size="xl" items={totalTiles(o)} /></div>
+        <div className="grid grid-cols-1 gap-(--kol-gap-wall-grid) lg:grid-cols-2">
+          {[['highlights', 'Highlights', highlightRows(o)], ['faced', 'Average opponent rating', facedRows(o)]].map(([key, title, rows]) => (
+            <div key={key} id={`stat-${key}`} data-block={key === 'faced' ? 'opponents' : key}>
+              <Card title={title} className="h-full">
+                <div className="flex flex-col pt-2">
+                  {rows.map((r) => <Item key={r.key} size="sm" icon={r.icon} title={r.label} description={r.note} actions={<Text variant="title" ink="emphasis" className="tabular-nums">{r.value}</Text>} data-row={r.key} />)}
+                </div>
+              </Card>
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+  </div>
+)
+
+/**
+ * StatsDashboard: the rest of the figures at a desk, as cards under `StatsOverview`.
+ *
+ * @param {Object}    stats      `computeStats` of the games
+ * @param {Array}     games      the games themselves, for the month by month charts and the activity days
+ * @param {string}    metric     the head tile whose chart is drawn, one of `HEAD_TILES`
+ * @param {Function}  onMetric   `(key) => void`
+ * @param {Function}  [onMonth]  `('YYYY-MM') => void`, a press on a month in the chart
+ */
+export const StatsDashboard = ({ stats, games, metric, onMetric, onMonth }) => {
+  const series = useMemo(() => seriesOf(games), [games])
+  const days = useMemo(() => {
+    const map = new Map()
+    for (const g of games) { const d = dateOf(g); map.set(d, (map.get(d) ?? 0) + 1) }
+    return map
+  }, [games])
+  const [pickedYear, setYear] = useState(null)
+  const years = stats.activity.years
+  const year = years.includes(pickedYear) ? pickedYear : years.at(-1)
+
+  const { totals, colours, records, openings, opponents, terminations } = stats
+  const head = HEAD[metric]
+  const points = series[metric]
+  const vs = (g) => (g ? `vs ${g.opponent?.username}, ${monthLabel(g.month)}` : 'None')
 
   return (
-    <div className="kol-page">
-      <PageHeader
-        title="Statistics"
-        meta={
-          stats && (
-            <span className="kol-mono-12 text-fg-secondary">
-              {monthLabel(stats.span.from)} — {monthLabel(stats.span.to)} · {stats.totals.rated.toLocaleString()} rated
-            </span>
-          )
-        }
-      />
+    <div className="grid grid-cols-1 gap-(--kol-gap-wall-grid) lg:grid-cols-6" data-stats-wall>
+      <div id="stat-games" className={`relative ${SPAN.full}`}>
+        <span id="stat-win" className="absolute top-0" />
+        <TopStats variant="colour" columns="grid-cols-3" selected={metric} onSelect={onMetric}
+          items={[
+            { key: 'stat-games', label: 'Games played', value: totals.games.toLocaleString(), color: HEAD['stat-games'].color, note: `${totals.win.toLocaleString()}W, ${totals.draw.toLocaleString()}D, ${totals.loss.toLocaleString()}L` },
+            { key: 'stat-win', label: 'Win rate', value: formatPercent(totals.winPct), color: HEAD['stat-win'].color, note: `as White ${formatPercent(colours.white.winPct)}, as Black ${formatPercent(colours.black.winPct)}` },
+            { key: 'stat-best', label: 'Best win', value: String(records.bestWin?.opponent.rating ?? 'None'), color: HEAD['stat-best'].color, note: vs(records.bestWin) }
+          ]}
+        >
+          <Card.Head title={head.title} />
+          <TrendChart metric={{ key: metric, label: head.title, fmt: head.fmt }} color={head.color} unit="month" height="fill" fit
+            series={[{ buckets: points.map((p) => monthStart(p.x)), values: points.map((p) => p.y) }]}
+            period={{ start: points.length ? monthStart(points[0].x) : 0, end: points.length ? nextMonth(points.at(-1).x) : 0 }}
+            onPick={onMonth && ((ms) => onMonth(toMonth(ms)))} />
+        </TopStats>
+      </div>
 
-      {error && <p className="kol-mono-14 text-fg-secondary">{error}</p>}
-      {!error && !stats && <p className="kol-mono-14 text-fg-secondary">Loading the full archive…</p>}
+      <div id="stat-results" className={SPAN.half}>
+        <Card title="Results" className="h-full" footLeft={`score ${formatPercent(totals.scorePct)} (draws = ½)`} footRight={`all ${totals.games.toLocaleString()} games`}>
+          <div className="pt-6"><ChessResultBar label="Total Games" {...totals} count={totals.games} labels={RESULT_LABEL} /></div>
+        </Card>
+      </div>
+      <div id="stat-colour" className={SPAN.half}>
+        <Card title="By colour" className="h-full" footLeft={`win rate W / B ${formatPercent(colours.white.winPct)} / ${formatPercent(colours.black.winPct)}`}>
+          <div className="flex flex-col gap-1.5 pt-6">
+            <ChessResultBar label="As White" {...colours.white} count={colours.white.games} labels={RESULT_LABEL} />
+            <ChessResultBar label="As Black" {...colours.black} count={colours.black.games} labels={RESULT_LABEL} />
+          </div>
+        </Card>
+      </div>
 
-      {stats && (
-        <DashboardGrid layout="4-col">
-          {/* ── KPI row ── */}
-          <GridCard span="1x1">
-            <DashMetricCard
-              label="Games played"
-              value={stats.totals.games.toLocaleString()}
-              delta={`${stats.totals.win.toLocaleString()}W · ${stats.totals.draw.toLocaleString()}D · ${stats.totals.loss.toLocaleString()}L`}
-            />
-          </GridCard>
-          <GridCard span="1x1">
-            <DashMetricCard
-              label="Win rate"
-              value={formatPercent(stats.totals.winPct)}
-              delta={`as White ${formatPercent(stats.colours.white.winPct)} · as Black ${formatPercent(stats.colours.black.winPct)}`}
-              borderColor={GREEN}
-            />
-          </GridCard>
-          <GridCard span="1x1">
-            <DashMetricCard
-              label={`Peak rating · ${stats.dominantClass}`}
-              value={String(stats.rating.peak?.rating ?? '—')}
-              delta={`${monthLabel(stats.rating.peak?.month)} · avg opponent ${stats.records.avgOpponentRating}`}
-              borderColor={YELLOW}
-              sparkline={<Sparkline data={stats.rating.series.map((p) => p.y)} height={28} />}
-            />
-          </GridCard>
-          <GridCard span="1x1">
-            <DashMetricCard
-              metrics={[
-                {
-                  label: 'Best win',
-                  value: String(stats.records.bestWin?.opponent.rating ?? '—'),
-                  delta: `vs ${stats.records.bestWin?.opponent.username} · ${monthLabel(stats.records.bestWin?.month)}`,
-                  borderColor: GREEN
-                },
-                {
-                  label: 'Highest-rated opponent',
-                  value: String(stats.records.highestFaced?.opponent.rating ?? '—'),
-                  delta: `vs ${stats.records.highestFaced?.opponent.username} · ${monthLabel(stats.records.highestFaced?.month)}`
-                },
-                {
-                  label: 'Longest win streak',
-                  value: String(stats.streaks.win?.length ?? 0),
-                  delta: monthLabel(stats.streaks.win?.start),
-                  borderColor: GREEN
-                },
-                {
-                  label: 'Longest losing streak',
-                  value: String(stats.streaks.loss?.length ?? 0),
-                  delta: monthLabel(stats.streaks.loss?.start),
-                  borderColor: RED
-                }
-              ]}
-            />
-          </GridCard>
+      <div id="stat-time" className={SPAN.half}>
+        <Card title="Time classes" className="h-full" footLeft={stats.timeClasses.map((t) => `${t.timeClass} ${formatPercent(t.winPct)}`).join(', ')} footRight="games and win rate per format">
+          <div className="pt-6"><Split segments={stats.timeClasses.map((t, i) => ({ label: t.timeClass, value: t.games, color: PALETTE[i % PALETTE.length] }))} /></div>
+        </Card>
+      </div>
+      <div id="stat-end" className={SPAN.half}>
+        <Card title="How games end" className="h-full" footRight="termination method" footLeft={[['wins', terminations.wins], ['losses', terminations.losses]]
+          .filter(([, list]) => list.length)
+          .map(([word, list]) => `${word}: ${list[0].method} ${formatPercent(pctOf(list, list[0]))}`).join(', ')}>
+          <div className="pt-6"><Split segments={terminationSegments(terminations.byMethod)} /></div>
+        </Card>
+      </div>
 
-          {/* ── rating + result shape ── */}
-          <GridCard span="2x2">
-            <DashChartCard
-              title="Rating over time"
-              subtitle={`${stats.dominantClass} · monthly closing rating`}
-              badge={`peak ${stats.rating.peak?.rating}`}
-              footer={`${stats.rating.games.toLocaleString()} rated ${stats.dominantClass} games across ${stats.rating.series.length} months`}
-            >
-              <LineChart
-                data={stats.rating.series.map((p) => ({ x: p.x, y: p.y }))}
-                height={220}
-                showArea
-                xLabels={stats.activity.years.filter((_, i) => i % 2 === 0)}
-              />
-            </DashChartCard>
-          </GridCard>
-          <GridCard span="1x2">
-            <DashChartCard
-              title="Results"
-              subtitle={`all ${stats.totals.games.toLocaleString()} games`}
-              footer={`score ${formatPercent(stats.totals.scorePct)} (draws = ½)`}
-            >
-              <div className="flex flex-1 items-center justify-center">
-                <DonutChart
-                  size={150}
-                  centerLabel={formatPercent(stats.totals.winPct)}
-                  showLegend
-                  segments={[
-                    { label: 'Wins', value: stats.totals.win, color: GREEN },
-                    { label: 'Draws', value: stats.totals.draw, color: BLUE },
-                    { label: 'Losses', value: stats.totals.loss, color: RED }
-                  ]}
-                />
-              </div>
-            </DashChartCard>
-          </GridCard>
-          <GridCard span="1x2">
-            <DashStackedBarCard
-              title="By colour"
-              value={`${formatPercent(stats.colours.white.winPct)} / ${formatPercent(stats.colours.black.winPct)}`}
-              label="win rate W / B"
-              data={[stats.colours.white, stats.colours.black].map((c) => ({
-                win: c.win,
-                draw: c.draw,
-                loss: c.loss,
-                total: c.games
-              }))}
-              footerLeft={`White · ${stats.colours.white.games.toLocaleString()}`}
-              footerRight={`Black · ${stats.colours.black.games.toLocaleString()}`}
-            />
-          </GridCard>
+      <div id="stat-activity" className={SPAN.full}>
+        <Card title="Activity"
+          controls={<MenuDropdown fused={false} variant="primary" size="xs" ariaLabel="Year" value={year} onChange={setYear} options={years} />}
+          footLeft={`busiest: ${monthLabel(stats.activity.busiestMonth?.[0])}, ${(stats.activity.busiestMonth?.[1] ?? 0).toLocaleString()} games`} footRight="games per day">
+          {year && <div className="overflow-x-auto pt-6"><div className="min-w-160"><CalendarHeatmap days={days} end={new Date(Number(year), 11, 31)} color={SERIES} label="games" /></div></div>}
+        </Card>
+      </div>
 
-          {/* ── openings ── */}
-          <GridCard span="2x2">
-            <DashTableCard
-              title="Openings as White"
-              subtitle="most played families"
-              rows={stats.openings.white.played}
-              columns={OPENING_COLUMNS}
-              footer={
-                stats.openings.white.best
-                  ? `best score: ${stats.openings.white.best.family} — ${formatPercent(stats.openings.white.best.scorePct)} over ${stats.openings.white.best.games} games`
-                  : undefined
-              }
-            />
-          </GridCard>
-          <GridCard span="2x2">
-            <DashTableCard
-              title="Openings as Black"
-              subtitle="most played families"
-              rows={stats.openings.black.played}
-              columns={OPENING_COLUMNS}
-              footer={
-                stats.openings.black.best
-                  ? `best score: ${stats.openings.black.best.family} — ${formatPercent(stats.openings.black.best.scorePct)} over ${stats.openings.black.best.games} games`
-                  : undefined
-              }
-            />
-          </GridCard>
+      {[['stat-open-white', 'Openings as White', openings.white], ['stat-open-black', 'Openings as Black', openings.black]].map(([id, title, o]) => (
+        <div key={id} id={id} className={SPAN.wide}>
+          <Card title={title} className="h-full" footRight="most played families"
+            footLeft={o.best && `best score: ${o.best.family}, ${formatPercent(o.best.scorePct)} over ${o.best.games} games`}>
+            <RankedList column="Opening" columns={RECORD_COLUMNS} rows={recordRows(o.played, 'family')} />
+          </Card>
+        </div>
+      ))}
 
-          {/* ── repertoire pillars ──
-            * The named openings, each with its own card: the score line, the
-            * rating-band trend (does it hold up as the opposition strengthens?)
-            * and the variations underneath.
-            *
-            * The subtitle carries the transposition caveat on every card, because
-            * it is true of every row: `eco` is chess.com's classification of where
-            * the game ENDED UP, so a line reached by transposition counts the same
-            * as one chosen at move 1. Stating it once in a doc would not reach the
-            * person reading the number. */}
-          {stats.namedOpenings.map((o) => (
-            <GridCard key={o.key} span="2x2">
-              <DashTableCard
-                title={o.label}
-                subtitle={`as ${o.side} · ${o.mine.games.toLocaleString()} games · ${formatPercent(o.mine.scorePct)} · as classified, transpositions included`}
-                rows={o.variations}
-                columns={VARIATION_COLUMNS}
-                footer={bandTrend(o)}
-              />
-            </GridCard>
-          ))}
+      {stats.namedOpenings.map((o) => (
+        <div key={o.key} className={SPAN.wide}>
+          <Card title={o.label} className="h-full"
+            footLeft={<><span>{`as ${o.side}, ${o.mine.games.toLocaleString()} games, ${formatPercent(o.mine.scorePct)}, as classified, transpositions included`}</span><span>{bandTrend(o)}</span></>}>
+            <RankedList column="Variation" columns={RECORD_COLUMNS} rows={recordRows(o.variations, 'label')} />
+          </Card>
+        </div>
+      ))}
 
-          {/* ── opponents + activity ── */}
-          <GridCard span="2x2">
-            <DashTableCard
-              title="Most frequent opponents"
-              subtitle={`${stats.opponents.unique.toLocaleString()} unique opponents`}
-              rows={stats.opponents.frequent}
-              columns={OPPONENT_COLUMNS}
-              footer={`best matchup ${stats.opponents.bestMatchup?.username} ${recordCell(stats.opponents.bestMatchup)} · worst ${stats.opponents.worstMatchup?.username} ${recordCell(stats.opponents.worstMatchup)} (min 5 games)`}
-            />
-          </GridCard>
-          <GridCard span="2x2">
-            <DashChartCard
-              title="Activity"
-              subtitle="games per month"
-              footer={`busiest: ${monthLabel(stats.activity.busiestMonth?.[0])} — ${stats.activity.busiestMonth?.[1].toLocaleString()} games`}
-            >
-              <Heatmap
-                data={stats.activity.grid}
-                rows={stats.activity.years}
-                cols={MONTHS}
-                colorScale={[BLUE, YELLOW]}
-                fill
-              />
-            </DashChartCard>
-          </GridCard>
-
-          {/* ── how games end + formats ── */}
-          <GridCard span="2x2">
-            <DashChartCard
-              title="How games end"
-              subtitle="termination method"
-              footer={`wins: ${stats.terminations.wins[0]?.method} ${formatPercent(pctOf(stats.terminations.wins, stats.terminations.wins[0]))} · losses: ${stats.terminations.losses[0]?.method} ${formatPercent(pctOf(stats.terminations.losses, stats.terminations.losses[0]))}`}
-            >
-              <div className="flex flex-1 items-center justify-center">
-                <DonutChart
-                  size={150}
-                  centerLabel={stats.totals.games.toLocaleString()}
-                  showLegend
-                  segments={terminationSegments(stats.terminations.byMethod)}
-                />
-              </div>
-            </DashChartCard>
-          </GridCard>
-          <GridCard span="2x2">
-            <DashChartCard
-              title="Time classes"
-              subtitle="games and win rate per format"
-              footer={stats.timeClasses
-                .map((t) => `${t.timeClass} ${formatPercent(t.winPct)}`)
-                .join(' · ')}
-            >
-              <div className="flex flex-1 items-center justify-center">
-                <DonutChart
-                  size={150}
-                  centerLabel={stats.dominantClass}
-                  showLegend
-                  segments={stats.timeClasses.map((t, i) => ({
-                    label: `${t.timeClass} (${t.games.toLocaleString()})`,
-                    value: t.games,
-                    color: [GREEN, YELLOW, BLUE, RED][i % 4]
-                  }))}
-                />
-              </div>
-            </DashChartCard>
-          </GridCard>
-        </DashboardGrid>
-      )}
+      <div id="stat-opponents" className={SPAN.wide}>
+        <Card title="Most frequent opponents" className="h-full" footRight={`${opponents.unique.toLocaleString()} unique opponents`}
+          footLeft={opponents.bestMatchup && `best matchup ${opponents.bestMatchup.username} ${recordCell(opponents.bestMatchup)}, worst ${opponents.worstMatchup?.username} ${recordCell(opponents.worstMatchup)} (min 5 games)`}>
+          <RankedList column="Opponent" columns={RECORD_COLUMNS} rows={recordRows(opponents.frequent, 'username')} />
+        </Card>
+      </div>
     </div>
+  )
+}
+
+const PHONE_TABS = [['overview', 'Overview'], ['results', 'Results'], ['activity', 'Activity'], ['openings', 'Openings'], ['opponents', 'Opponents']].map(([value, label]) => ({ value, label }))
+
+const phoneRecord = (header, name) => [
+  { key: 'name', header, render: (r) => r[name] },
+  { key: 'games', header: 'Games', width: 56, render: (r) => r.games.toLocaleString() },
+  { key: 'record', header: 'W–L–D', width: 88, render: recordCell },
+  { key: 'score', header: 'Score', width: 56, render: (r) => formatPercent(r.scorePct) },
+]
+
+/**
+ * StatsPhone: the figures on a phone. The scope, text tabs for the sections, each section a card, the lists as dense
+ * tables; Overview runs in the order of his Statistics pictures. It wires the figures to kol-shell's phone parts and
+ * draws nothing of its own.
+ *
+ * @param {Object}   [stats]   `computeStats` of the filtered games
+ * @param {Object}   [o]       `computeOverview`'s figures
+ * @param {Array}    scopes    `computeScopes`' time classes
+ * @param {Array}    [games]   the filtered games
+ * @param {Array}    [all]     the whole archive; its years are the filter's choices
+ * @param {Object}   filter    `NO_FILTER`'s shape
+ * @param {Function} onChange  `(filter) => void`
+ * @param {string}   [note]    what to say in place of the figures (loading, an error, nothing matches)
+ */
+export const StatsPhone = ({ stats, o, scopes, games = [], all, filter, onChange, note }) => {
+  const [tab, setTab] = useState('overview')
+  const [pickedYear, setYear] = useState(null)
+  const days = useMemo(() => {
+    const map = new Map()
+    for (const g of games) { const d = dateOf(g); map.set(d, (map.get(d) ?? 0) + 1) }
+    return map
+  }, [games])
+  const years = stats?.activity.years ?? []
+  const year = years.includes(pickedYear) ? pickedYear : years.at(-1)
+  const at = years.indexOf(year)
+  const total = stats?.terminations.byMethod.reduce((n, m) => n + m.count, 0) ?? 0
+
+  const range = <FilterPhone games={all} filter={filter} onChange={onChange} ranges={RANGES} />
+
+  return (
+    <>
+      <StatsScope phone scopes={scopes} value={filter.timeClass} onChange={(timeClass) => onChange({ ...filter, timeClass })} />
+      <PhoneTabs scroll tabs={PHONE_TABS} value={tab} onChange={setTab} />
+      {o && tab === 'overview' && <PhoneCard data-block="rating"><div data-type-free><StatTiles size="xl" columns="grid-cols-1" items={ratingTile(o)} /></div></PhoneCard>}
+      <div data-block="range">{range}</div>
+      {note && <PhoneCaption>{note}</PhoneCaption>}
+      {stats && tab === 'overview' && (
+        <>
+          {o.line.length > 0 && <PhoneCard data-block="line"><div data-type-free><RatingLine line={o.line} height={200} /></div></PhoneCard>}
+          <PhoneCard data-block="figures"><PhoneFigures items={figuresOf(o)} /></PhoneCard>
+          <PhoneCard data-block="side"><ToggleGroup size="lg" variant="segmented" className="w-full" ariaLabel="Colour" options={SIDES} value={filter.colour} onChange={(colour) => onChange({ ...filter, colour })} /></PhoneCard>
+          <PhoneCard data-block="totals"><div data-type-free><StatTiles size="xl" items={totalTiles(o)} /></div></PhoneCard>
+          {[['highlights', 'Highlights', highlightRows(o)], ['opponents', 'Average opponent rating', facedRows(o)]].map(([key, title, rows]) => (
+            <PhoneCard key={key} title={title} data-block={key}>
+              {rows.map((r) => <PhoneRow key={r.key} title={r.label} sub={r.note} lead={<IconLoader name={r.icon} size={24} />} end={<Text variant="title" ink="emphasis">{r.value}</Text>} data-row={r.key} />)}
+            </PhoneCard>
+          ))}
+        </>
+      )}
+      {stats && tab === 'results' && (
+        <>
+          <PhoneCard title="Results" data-stat="results"><ChessResultBar label="Total Games" {...stats.totals} count={stats.totals.games} labels={RESULT_LABEL} /></PhoneCard>
+          <PhoneCard title="By colour" data-stat="colour">
+            <div className="flex flex-col gap-3">
+              <ChessResultBar label="As White" {...stats.colours.white} count={stats.colours.white.games} labels={RESULT_LABEL} />
+              <ChessResultBar label="As Black" {...stats.colours.black} count={stats.colours.black.games} labels={RESULT_LABEL} />
+            </div>
+          </PhoneCard>
+          <PhoneCard title="Time classes" flush data-stat="time">
+            <PhoneTable dense rowKey={(t) => t.timeClass} rows={stats.timeClasses} columns={[
+              { key: 'name', header: 'Class', render: (t) => t.timeClass[0].toUpperCase() + t.timeClass.slice(1) },
+              { key: 'games', header: 'Games', width: 72, render: (t) => t.games.toLocaleString() },
+              { key: 'win', header: 'Win', width: 72, render: (t) => formatPercent(t.winPct) },
+            ]} />
+          </PhoneCard>
+          <PhoneCard title="How games end" flush data-stat="end">
+            <PhoneTable dense rowKey={(m) => m.method} rows={stats.terminations.byMethod} columns={[
+              { key: 'name', header: 'Method', render: (m) => m.method[0].toUpperCase() + m.method.slice(1) },
+              { key: 'games', header: 'Games', width: 72, render: (m) => m.count.toLocaleString() },
+              { key: 'share', header: 'Share', width: 72, render: (m) => formatPercent(total ? (m.count / total) * 100 : 0) },
+            ]} />
+          </PhoneCard>
+        </>
+      )}
+      {stats && tab === 'activity' && (
+        <PhoneCard title="Games per day" data-stat="activity">
+          <PhoneStepper label={year} prevLabel="Earlier year" nextLabel="Later year"
+            onPrev={at > 0 ? () => setYear(years[at - 1]) : undefined} onNext={at < years.length - 1 ? () => setYear(years[at + 1]) : undefined} />
+          {year && <div className="overflow-x-auto" data-type-free><div className="min-w-160"><CalendarHeatmap days={days} end={new Date(Number(year), 11, 31)} color={SERIES} label="games" /></div></div>}
+          <PhoneValueRow label="Busiest month" value={`${monthLabel(stats.activity.busiestMonth?.[0])}, ${(stats.activity.busiestMonth?.[1] ?? 0).toLocaleString()}`} />
+        </PhoneCard>
+      )}
+      {stats && tab === 'openings' && (
+        <>
+          {[['Openings as White', stats.openings.white.played, 'family', 'Opening'], ['Openings as Black', stats.openings.black.played, 'family', 'Opening'],
+            ...stats.namedOpenings.map((o) => [o.label, o.variations, 'label', 'Variation'])].map(([title, rows, name, header]) => (
+            <PhoneCard key={title} title={title} flush data-stat="openings">
+              <PhoneTable dense rowKey={(r) => r[name]} rows={rows} columns={phoneRecord(header, name)} />
+            </PhoneCard>
+          ))}
+        </>
+      )}
+      {stats && tab === 'opponents' && (
+        <PhoneCard title="Most frequent opponents" flush data-stat="opponents">
+          <PhoneTable dense rowKey={(r) => r.username} rows={stats.opponents.frequent} columns={phoneRecord('Opponent', 'username')} />
+        </PhoneCard>
+      )}
+    </>
   )
 }
 
@@ -345,28 +450,15 @@ const pctOf = (list, item) => {
   return item && total ? (item.count / total) * 100 : 0
 }
 
-const TERMINATION_COLORS = {
-  resignation: GREEN,
-  checkmate: RED,
-  time: YELLOW,
-  stalemate: BLUE,
-  repetition: BLUE,
-  insufficient: BLUE,
-  abandoned: 'var(--kol-fg-32)',
-  other: 'var(--kol-fg-32)'
-}
-
-// top 4 methods + everything else folded into "other"
 const terminationSegments = (byMethod) => {
   const top = byMethod.slice(0, 4)
   const rest = byMethod.slice(4).reduce((sum, m) => sum + m.count, 0)
-  const segments = top.map((m) => ({
-    label: `${m.method} (${m.count.toLocaleString()})`,
+  const segments = top.map((m, i) => ({
+    label: m.method,
     value: m.count,
-    color: TERMINATION_COLORS[m.method] ?? BLUE
+    color: PALETTE[i % PALETTE.length]
   }))
-  if (rest > 0) segments.push({ label: `other (${rest.toLocaleString()})`, value: rest, color: 'var(--kol-fg-32)' })
+  if (rest > 0) segments.push({ key: 'rest', label: 'other', value: rest, color: MUTED })
   return segments
 }
 
-export default StatsPage

@@ -1,11 +1,3 @@
-/* Pure aggregation over the gameMeta array (loadFullDataset()).
- * Field contract verified against the real 27,200-game set (2026-07-16):
- *   playerResult ∈ {win, loss, draw, unknown} — pre-bucketed
- *   terminationCategory = `{win|loss|draw|unknown}-{method}`
- *   timeClass ∈ {blitz, bullet, daily, rapid} · playerColor ∈ {white, black}
- *   player.rating / opponent.rating / endTime — no nulls
- *   eco = chess.com opening URL (52 nulls) · rated: 8 false
- */
 
 const score = (win, draw) => win + draw / 2
 
@@ -18,13 +10,6 @@ const addResult = (bucket, result) => {
   if (result === 'win' || result === 'loss' || result === 'draw') bucket[result] += 1
 }
 
-/* ── openings ──
- * eco is a URL slug mixing family name and moves:
- *   .../openings/Scandinavian-Defense-Mieses-Kotrc-Variation-3.Nc3
- * Family = tokens up to the first move-ish token (contains a digit), then cut
- * at the first family-terminator word; Accepted/Declined ride along
- * (Queens Gambit Accepted ≠ Queens Gambit Declined).
- */
 const FAMILY_END = new Set(['Defense', 'Defence', 'Game', 'Opening', 'Gambit', 'Attack', 'System', 'Variation'])
 
 export const openingFamily = (ecoUrl) => {
@@ -38,7 +23,6 @@ export const openingFamily = (ecoUrl) => {
     words.push(token)
     if (FAMILY_END.has(token)) break
   }
-  // Accepted/Declined distinguishes gambit families
   const next = tokens[words.length]
   if (next === 'Accepted' || next === 'Declined') words.push(next)
   return words.length ? words.join(' ') : null
@@ -71,8 +55,6 @@ export const computeColourSplit = (games) => {
   return split
 }
 
-// Rated games of one time class → monthly closing rating [{x: '2019-04', y}]
-// (last rating seen in each month, chronological). Also returns the peak.
 export const computeRatingSeries = (games, timeClass) => {
   const rated = games
     .filter((g) => g.rated && g.timeClass === timeClass && g.player?.rating)
@@ -92,8 +74,6 @@ export const computeRatingSeries = (games, timeClass) => {
   }
 }
 
-// Highest-rated opponent beaten, and highest faced (rated games only —
-// unrated ratings aren't comparable).
 export const computeRatingRecords = (games) => {
   let bestWin = null
   let highestFaced = null
@@ -115,8 +95,6 @@ export const computeRatingRecords = (games) => {
   }
 }
 
-// Opponent frequency + per-opponent record; best/worst matchups need a
-// minimum sample (default 5 games) to mean anything.
 export const computeOpponents = (games, { top = 8, minGames = 5 } = {}) => {
   const map = new Map()
   for (const g of games) {
@@ -141,7 +119,6 @@ export const computeOpponents = (games, { top = 8, minGames = 5 } = {}) => {
   }
 }
 
-// Opening families per colour: most played + best scoring (min sample).
 export const computeOpenings = (games, { top = 6, minGames = 50 } = {}) => {
   const byColour = { white: new Map(), black: new Map() }
   for (const g of games) {
@@ -178,7 +155,6 @@ export const computeTimeClasses = (games) => {
     .sort((a, b) => b.games - a.games)
 }
 
-// Activity heat: rows = years asc, cols = Jan..Dec, cell = games that month.
 export const computeActivity = (games) => {
   const byMonth = new Map()
   for (const g of games) {
@@ -192,7 +168,6 @@ export const computeActivity = (games) => {
   return { years, grid, busiestMonth: [...byMonth.entries()].sort((a, b) => b[1] - a[1])[0] ?? null }
 }
 
-// Longest win/loss streaks over the chronological game order.
 export const computeStreaks = (games) => {
   const ordered = [...games].sort((a, b) => (a.endTime ?? 0) - (b.endTime ?? 0))
   const best = { win: null, loss: null }
@@ -214,8 +189,6 @@ export const computeStreaks = (games) => {
   return best
 }
 
-// terminationCategory = `{outcome}-{method}` → how games end, and how
-// wins/losses specifically end.
 export const computeTerminations = (games) => {
   const byMethod = new Map()
   const winsByMethod = new Map()
@@ -233,37 +206,14 @@ export const computeTerminations = (games) => {
   return { byMethod: sorted(byMethod), wins: sorted(winsByMethod), losses: sorted(lossesByMethod) }
 }
 
-// The one entry the dashboard consumes.
-/* ── named openings (the repertoire pillars) ──
- *
- * TRANSPOSITION IS THE CAVEAT, and it is load-bearing (user ruling 2026-08-30:
- * "often times openings transition from a to b in the move order, not by direct
- * choice"). `eco` is chess.com's TERMINAL classification of a game — the name it
- * had by the end of the opening phase, NOT the opening the player chose at move 1.
- * A game that began 1.d4 f5 and became a Dutch is counted here; so is one that
- * began 1.Nf3 and transposed in. From metadata alone the two are indistinguishable.
- *
- * So everything below is honestly labelled "as classified", and the UI says so.
- * The real chose-vs-arrived split needs the move order out of the PGN corpus —
- * that is the precompute's job, and this function is what it will enrich.
- *
- * `side` is the colour the opening is playable as: a King's Gambit is White's,
- * a Dutch is Black's. Games on the other side are the opponent playing it AT us,
- * which is a different question and is reported separately rather than merged.
- */
 export const NAMED_OPENINGS = [
   { key: 'kings-gambit', label: "King's Gambit", pattern: /^Kings-Gambit/i, side: 'white' },
   { key: 'dutch', label: 'Dutch Defense', pattern: /^Dutch/i, side: 'black' },
   { key: 'french', label: 'French Defense', pattern: /^French/i, side: 'black' }
 ]
 
-// slug after /openings/, or '' — the raw classification string
 const ecoSlug = (ecoUrl) => (ecoUrl ? String(ecoUrl).split('/openings/')[1] ?? '' : '')
 
-/* The variation label under a family: the slug minus the family words, so
- * `Kings-Gambit-Accepted-Fischer-Defense-4.Bc4` reads as its variation rather
- * than repeating the family on every row. Falls back to the family itself for
- * the bare line (a game classified as just `Kings-Gambit`). */
 const variationLabel = (slug, family) => {
   const words = slug.split('-')
   const familyWords = family.split(' ').length
@@ -282,7 +232,6 @@ export const computeNamedOpening = (games, spec, { topVariations = 6 } = {}) => 
     const slug = ecoSlug(g.eco)
     if (!slug || !spec.pattern.test(slug)) continue
 
-    /* the opening is `spec.side`'s to play; on the other colour it was played AT us */
     const isMine = g.playerColor === spec.side
     addResult(isMine ? mine : against, g.playerResult)
     if (!isMine) continue
@@ -320,7 +269,6 @@ export const computeNamedOpening = (games, spec, { topVariations = 6 } = {}) => 
     mine: withScore(mine),
     against: withScore(against),
     variations: varList.slice(0, topVariations),
-    /* best/worst need enough games to mean anything — a 2-game 100% is noise */
     best: [...varList].filter((v) => v.games >= 25).sort((a, b) => b.scorePct - a.scorePct)[0] ?? null,
     worst: [...varList].filter((v) => v.games >= 25).sort((a, b) => a.scorePct - b.scorePct)[0] ?? null,
     byBand: listOf(byBand, 'band'),
@@ -330,6 +278,46 @@ export const computeNamedOpening = (games, spec, { topVariations = 6 } = {}) => 
 
 export const computeNamedOpenings = (games) =>
   NAMED_OPENINGS.map((spec) => computeNamedOpening(games, spec))
+
+const withRating = (games, timeClass) => games
+  .filter((g) => g.timeClass === timeClass && g.player?.rating)
+  .sort((a, b) => (a.endTime ?? 0) - (b.endTime ?? 0))
+
+/** The time classes played, most games first, each with the rating of its newest game. */
+export const computeScopes = (games) => computeTimeClasses(games)
+  .map(({ timeClass }) => ({ timeClass, rating: withRating(games, timeClass).at(-1)?.player.rating ?? null }))
+
+const LONG = 13
+
+/**
+ * What the top of Statistics reads. `games` is the whole archive, `period` the games the filter leaves, `side` those of
+ * the picked colour. The rating is the period's newest and `then` the one before the period, or its first; the line has
+ * a point a month, or a point a day when the period is a year or less.
+ */
+export const computeOverview = (games, period, side, timeClass) => {
+  const all = withRating(games, timeClass)
+  const list = withRating(period, timeClass)
+  const first = list[0]
+  const before = first && all.filter((g) => (g.endTime ?? 0) < (first.endTime ?? 0)).at(-1)
+  const long = new Set(list.map((g) => g.month)).size > LONG
+  const points = new Map()
+  for (const g of list) points.set(long ? g.month : new Date(g.endTime * 1000).toISOString().slice(0, 10), g.player.rating)
+  const highest = (of) => withRating(of, timeClass).reduce((top, g) => (!top || g.player.rating > top.player.rating ? g : top), null)
+  const faced = (result) => computeRatingRecords(result ? side.filter((g) => g.playerResult === result) : side).avgOpponentRating
+  return {
+    timeClass,
+    rating: (list.at(-1) ?? all.at(-1))?.player.rating ?? null,
+    then: (before ?? first)?.player.rating ?? null,
+    line: [...points.entries()].map(([x, y]) => ({ x, y })),
+    peak: highest(period),
+    period: computeTotals(period),
+    totals: computeTotals(side),
+    sidePeak: highest(side),
+    bestWin: computeRatingRecords(side).bestWin,
+    winStreak: computeStreaks(side).win?.length ?? 0,
+    faced: { all: faced(), win: faced('win'), draw: faced('draw'), loss: faced('loss') }
+  }
+}
 
 export const computeStats = (games) => {
   const timeClasses = computeTimeClasses(games)

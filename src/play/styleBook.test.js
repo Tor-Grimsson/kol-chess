@@ -1,4 +1,3 @@
-// Run: node --test src/play/styleBook.test.js
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { candidates, pickMove, weightOf, scoreRate, bookDepth, epdOf } from './styleBook.js'
@@ -6,7 +5,6 @@ import { candidates, pickMove, weightOf, scoreRate, bookDepth, epdOf } from './s
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -'
 const startFen = `${START} 0 1`
 
-/* e4 played 100× scoring 50%, d4 played 10× scoring 90% */
 const positions = {
   [START]: {
     e4: { n: 100, s: 100, y: { 2017: 90, 2024: 10 }, b: { 1400: 90, 1900: 10 } },
@@ -33,7 +31,6 @@ test('with no slice, weight is just how often I played it', () => {
 })
 
 test('a period slice re-weights toward that era', () => {
-  // 2024: e4 only 10, d4 all 10 — d4 should close the gap or overtake
   const plain = candidates(positions, startFen)
   const era = candidates(positions, startFen, { year: '2024', fidelity: 1 })
   const ratioPlain = plain.find((c) => c.san === 'd4').weight / plain.find((c) => c.san === 'e4').weight
@@ -42,7 +39,6 @@ test('a period slice re-weights toward that era', () => {
 })
 
 test('THE LIBERTY: a slice with no data degrades to style instead of going silent', () => {
-  // 1600 appears in neither move's band map — the book must still answer
   const c = candidates(positions, startFen, { band: 1600, fidelity: 1 })
   assert.ok(c.length === 2, 'both moves must survive an empty slice')
   assert.ok(c.every((x) => x.weight > 0), 'weights must stay positive so the book never runs dry')
@@ -62,11 +58,11 @@ test('sharpness biases toward the better-scoring move', () => {
   assert.ok(gap(sharp) > gap(flat), 'the 90% move should gain ground as sharpness rises')
 })
 
-test('sharpness 0 still allows a move I never scored with — play me as I am', () => {
+test('sharpness 0 still allows a move I never scored with: play me as I am', () => {
   const withLoser = {
     [START]: {
       e4: { n: 10, s: 10, y: {}, b: {} },
-      h4: { n: 5, s: 0, y: {}, b: {} } // never won with it
+      h4: { n: 5, s: 0, y: {}, b: {} }
     }
   }
   const c = candidates(withLoser, startFen, { sharpness: 0 })
@@ -80,10 +76,8 @@ test('off-book returns nothing rather than guessing', () => {
 })
 
 test('pickMove samples the distribution, not just the top move', () => {
-  // rand just below 1 must fall through to the last (lowest-weight) candidate
   const low = pickMove(positions, startFen, {}, () => 0.999999)
   assert.equal(low.san, 'd4')
-  // rand at 0 takes the heaviest
   const high = pickMove(positions, startFen, {}, () => 0)
   assert.equal(high.san, 'e4')
 })
@@ -100,8 +94,6 @@ test('weightOf never returns a negative or NaN weight', () => {
     assert.ok(Number.isFinite(w) && w > 0, `bad weight ${w} for ${JSON.stringify(opts)}`)
   }
 })
-
-/* ── the conditioning marginals (2026-08-31) ── */
 
 const conditioned = {
   [START]: {
@@ -126,15 +118,13 @@ test('time class conditions independently of rating', () => {
   assert.ok(d4Bullet > d4Blitz, 'd4 is bullet-only and should weigh more there')
 })
 
-test('combining marginals takes the SMALLEST — an upper bound, never a product', () => {
-  // e4: o[1800]=20, t[blitz]=100 -> the joint cannot exceed 20
+test('combining marginals takes the SMALLEST: an upper bound, never a product', () => {
   const both = candidates(conditioned, startFen, { oppBand: 1800, timeClass: 'blitz', fidelity: 1 })
   const e4 = both.find((c) => c.san === 'e4')
-  // fidelity 1 -> weight is the slice itself (or the 2% floor, whichever is larger)
   assert.ok(e4.weight <= 20 + 1e-9, `joint must not exceed the rarest marginal, got ${e4.weight}`)
 })
 
-test('a book without o/t still answers — historical books have neither', () => {
+test('a book without o/t still answers: historical books have neither', () => {
   const historical = { [START]: { e4: { n: 50, s: 60 } } }
   const c = candidates(historical, startFen, { oppBand: 1800, timeClass: 'blitz', fidelity: 1 })
   assert.equal(c.length, 1)

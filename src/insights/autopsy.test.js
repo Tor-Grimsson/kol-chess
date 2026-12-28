@@ -1,11 +1,8 @@
-// Run: node --test src/insights/autopsy.test.js
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Chess } from '../lib/rules.js'
 import { walkLine, epdOf } from './autopsy.js'
 
-/* Build the two books by replaying real moves, so the fixtures are keyed the
- * same way the builder keys them rather than by hand-written FENs. */
 const mk = (moves) => {
   const book = { p: {} }
   const reply = { p: {} }
@@ -57,12 +54,11 @@ test('a better sibling is surfaced only when it clears the margin', () => {
   c.move('e4'); c.move('e5'); c.move('f4'); c.move('exf4')
   const epd = epdOf(c.fen())
   const book = { p: { [epd]: {
-    Nf3: { n: 100, s: 100 },      // 50%
-    Bc4: { n: 50, s: 60 },        // 60% — clears +3
-    Qh5: { n: 40, s: 41 }         // 51.25% — inside the margin, not "better"
+    Nf3: { n: 100, s: 100 },
+    Bc4: { n: 50, s: 60 },
+    Qh5: { n: 40, s: 41 }
   } } }
   const reply = { p: {} }
-  // seed the opponent reply so the walk reaches my move
   const c2 = new Chess(); c2.move('e4'); c2.move('e5'); c2.move('f4')
   reply.p[epdOf(c2.fen())] = { exf4: { n: 90, s: 90 } }
 
@@ -79,7 +75,7 @@ test('a thin node stops the walk rather than reporting noise', () => {
     ['e4', 100, 50, 'mine'],
     ['e5', 100, 50, 'theirs'],
     ['f4', 100, 50, 'mine'],
-    ['exf4', 3, 55, 'theirs'] // below minGames
+    ['exf4', 3, 55, 'theirs']
   ])
   const r = walkLine(Chess, book, reply, KG, { minGames: 15 })
   assert.equal(r.nodes.length, 0)

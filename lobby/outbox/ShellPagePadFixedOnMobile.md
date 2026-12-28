@@ -29,3 +29,5 @@ at 390 and confirm the h1 lines up with the sibling pages.
 `node_modules/.vite` cleared (the bump law), `clamp(20px, 5vw, 48px)` confirmed in the
 shipped kol-components-shell.css. The phone re-check of `/settings` rides the next
 deploy — the live site serves the old theme until then.
+
+**Remainder here: none (2026-12-28).** The screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`), so the check that rode "the next deploy" has nothing to look at. Taken off on the user's word.

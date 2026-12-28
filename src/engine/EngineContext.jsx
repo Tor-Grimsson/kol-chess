@@ -1,12 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { useChessControls } from '@kolkrabbi/kol-chess'
+import { useChessControls } from '../chess/index.js'
 import { useEngine } from './useEngine'
 import { toWhiteCp, classifyMove } from './uci'
-
-/* Engine state, lifted out of the old AnalysisPanel so the CONTROLS (toolbar
- * row) and the READOUT (strip above the board) can render in different places
- * while sharing one worker + one eval history. Must mount inside
- * ChessControlsProvider. */
+import { usePrefs } from '../lib/prefs.js'
 
 const EngineStateContext = createContext(null)
 
@@ -21,7 +17,8 @@ export const EngineProvider = ({ children }) => {
   const [engineOn, setEngineOn] = useState(false)
   const snapshot = snapshots[moveIndex]
   const fen = snapshot?.fen ?? null
-  const analysis = useEngine(fen, { enabled: engineOn })
+  const { depth, lines } = usePrefs()
+  const analysis = useEngine(fen, { enabled: engineOn, depth, multipv: lines })
   const [evalByFen, setEvalByFen] = useState({})
 
   const sideToMove = fen?.split(' ')[1] ?? 'w'

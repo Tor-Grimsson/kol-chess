@@ -2,8 +2,8 @@
 title: Architecture
 type: reference
 status: active
-updated: 2026-08-27
-description: The app's shape — four pages in the framework AppShell, the SectionText page opening, the .kol-page frame + content-width tokens, elements-not-groups, routes. A single-doc section folder (INDEX is the doc).
+updated: 2026-12-28
+description: The app's shape. Its folders, its addresses, the frame every screen stands in, and the switch between samples and the real engine, model, database and archive.
 aliases:
   - architecture
 tags:
@@ -11,48 +11,62 @@ tags:
   - domain/architecture
 sources:
   - src/main.jsx
-  - src/Shell.jsx
-  - src/PageHeader.jsx
-  - src/board/Stage.jsx
+  - src/screens/Frame.jsx
+  - src/brains/mode.js
+  - vite.config.js
 related:
   - "[[../02-data-pipeline/INDEX|data pipeline]]"
-  - "[[../03-database/INDEX|database page]]"
+  - "[[../03-database/INDEX|database]]"
+  - "[[../05-app/INDEX|the app]]"
+  - "[[../06-parts/INDEX|the parts]]"
+  - "[[../../operations/01-chess-sitemap|Chess sitemap]]"
 ---
 
 # Architecture
 
-The app is four pages inside the framework's `AppShell`, composed from KOL design-system **elements** — the repo owns every layout, the DS owns every part (2026-08-27 compliance pass: every local twin of a DS component was replaced).
+One React app, eight screens in one frame, no server. The chess parts, the screens and the brains are here; every other part comes from KOL.
 
-## Routes
+## Folders
 
-| Route | Page | File |
+| Folder | Holds |
+|---|---|
+| `src/main.jsx` | the addresses |
+| `src/chess/` | the chess parts: the board, the pieces, the notation, the player bars, the cards, and their styles (`chess.css`); see [[../06-parts/INDEX\|the parts]] |
+| `src/screens/` | the screens, the frame (`Frame.jsx`), Home's rail, the row and the card of a game, the filters |
+| `src/play/` | a game against the bot: the opponents, the opening books, the clocks, the encoder the model reads |
+| `src/engine/` | Stockfish on the Board: the lines, the score, the review |
+| `src/brains/` | the engine, the model and the database, each with a live half and a sample half, and `mode.js`, the switch |
+| `src/database/` | the Database screen, its ready queries |
+| `src/insights/` | the findings, the openings walked move by move, the engine sample |
+| `src/stats/` | the statistics and the page that draws them |
+| `src/openings/` | the opening names and the index over them |
+| `src/data/` | the adapter to the archive, and 367 sample games |
+| `src/docs/` | the pages of Docs, in markdown, and the live blocks in them |
+| `src/lib/` | the rules (chessops), games, search, preferences |
+
+The addresses are listed in the [[../../operations/01-chess-sitemap|Chess sitemap]]. What each screen holds is in [[../05-app/INDEX|the app]].
+
+## The frame
+
+`src/screens/Frame.jsx` stands round every screen in the Kolbox style: the switcher and its main menu, Cmd+K, the Settings window, the shortcuts, and the places bar on a phone. Home and Games draw their own rail (`src/screens/ChessHomeRail.jsx`) in the switcher's place. A screen reaches the frame through `useFrame`. `?embed=1` leaves the frame out.
+
+## Samples and live
+
+`LIVE` in `src/brains/mode.js` is `true`. Set to `false`, nothing is requested: the engine, the model, the database and the games answer from samples.
+
+| Brain | Live | Samples |
 |---|---|---|
-| `/` | Landing — the pipeline story + entry buttons | `src/LandingPage.jsx` |
-| `/analysis` | The board — analysis, engine, game review | `src/App.jsx` |
-| `/database` | Query / Browse / Learn over the full game set | `src/database/DatabasePage.jsx` |
-| `/stats` | Statistics dashboard | `src/stats/StatsPage.jsx` |
-| `/games` | Redirect → `/database` | `src/main.jsx` |
+| Stockfish | `public/engine/` in a worker (`src/brains/stockfish.js`) | `src/brains/stockfish.fixture.js` |
+| The bot's model | `public/models/personality.onnx` (`src/brains/opponent.live.js`) | `src/brains/opponent.fixture.js` |
+| The database | DuckDB-WASM (`src/brains/duck.live.js`) | `src/brains/duck.fixture.js` |
+| The games | the CDN (`src/data/sample-games.js`) | the same file, from `src/data/` |
 
-All routes render inside `<Shell />` (`src/Shell.jsx`), which is kol-framework's **`AppShell`**: the `SideNav` rail (Overview · Board · Database · Statistics, theme toggle inside it), the hamburger drawer below `md`, the `.kol-brand-layout` grid. `?embed=1` renders the `<Outlet />` alone — chrome dropped by absence.
+## Packages
 
-## The PageHeader system
+Eight KOL packages, from npm: `kol-component`, `kol-dashboards`, `kol-database`, `kol-framework`, `kol-icons`, `kol-search`, `kol-shell`, `kol-theme`. They ship raw source, which sets three rules:
 
-One opening anatomy for every page (`src/PageHeader.jsx`), built from DS parts:
-
-- **Title tier** — `SectionText` with `headlineAs="h1"` (type by role) + optional inline meta.
-- **The strip** — only when the page has tabs or an action: `TabsRow` left, contextual action right, on the border the active tab's underline lands on. A page with neither ends at the title — no orphan rule.
-
-Titles land at an identical y on all four pages. The board page's Controls · Engine · Review tabs live **in the header**, not the rail — the rail (`src/board/Rail.jsx`) is pure panes, fed a `tab` prop through Stage's `railTab`.
-
-## Elements, not groups
-
-The law (2026-07-28): the design system ships **elements**; this repo owns **composition**. No pre-composed "layout" component from a package decides where things sit.
-
-- `src/board/Stage.jsx` composes board + rail. Married heights: at `lg+` the board defines the row, the rail pins to its box. The board anchors **left** (locks to the title edge, square-capped off viewport height via `--chess-stage-reserve`); the rail anchors **right** (locks to the page-action edge) with width leeway `clamp(440px, 30vw, 560px)`.
-- Page frame = **`.kol-page`** (kol-framework: `--kol-container-max` + the `--kol-pad-section-x` padding ramp) — never a hand-typed `max-w-[Npx]` or Tailwind padding steps. Inside it, caps come from the width scale: `--kol-content-canvas` for page bodies (landing, database, learn), `--kol-content-measure` for running text, `Table width="column"` for query results, no cap for the chess stage (full-bleed law).
-
-## Stack
-
-React 19 · Vite 8 · Tailwind CSS v4 · pnpm · KOL DS (`kol-theme`, `kol-component`, `kol-icons`, `kol-framework`, `kol-chess`, `kol-dashboards`) · `chess.js` · `stockfish` · DuckDB-WASM.
-
-All `@kolkrabbi/*` packages ship raw source: they stay in `optimizeDeps.exclude` (`vite.config.js`) and their `src` dirs in `@source` lines (`src/index.css`) — drop either and classes or icons vanish. `src/index.css` imports **both** `@kolkrabbi/kol-theme` and `@kolkrabbi/kol-framework/kol-framework.css` (page scaffold, padding ramp, shell grid, html/body canvas).
+| Rule | Where | Broken, it shows as |
+|---|---|---|
+| Every KOL package is in `optimizeDeps.exclude`, and the CommonJS under it in `include` | `vite.config.js` | icons gone, or a blank page |
+| Every KOL package is in `resolve.dedupe` | `vite.config.js` | two Reacts, or two copies of a part |
+| Every KOL package that draws has an `@source` line | `src/index.css` | classes without styles |

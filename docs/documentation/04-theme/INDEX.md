@@ -2,8 +2,8 @@
 title: Theme
 type: reference
 status: active
-updated: 2026-07-28
-description: The theme law (explicit > system > light), the pre-paint data-theme stamp, the body-canvas rule, and the --chess-stage-reserve knob.
+updated: 2026-12-28
+description: Dark unless light was picked, set before the first paint. Where the choice is made, who owns the canvas, and the fonts the theme asks for.
 aliases:
   - theme
 tags:
@@ -19,32 +19,17 @@ related:
 
 # Theme
 
-## The law
+| Question | Answer |
+|---|---|
+| Which mode at first | dark |
+| Where it is changed | Settings, Mode; or Cmd+K, Light mode or Dark mode |
+| Where it is kept | `localStorage`, `kol-theme` |
+| When it is set | before the first paint, by the script in `index.html`, on `data-theme` |
+| Which style | Kolbox, set by `src/screens/Frame.jsx` |
+| Who paints the page | `kol-framework.css`. `src/index.css` has no `body` colour and needs none |
 
-**Explicit > system > light** (kol-theme ≥ 0.11.6):
+The script in `index.html` also clears a choice saved by an older version of the site, once (`kol-theme-v`).
 
-1. An **explicit choice** (the toggle) always wins.
-2. No explicit choice → follow the **OS setting**.
-3. No OS signal → **light**.
+## Fonts
 
-## How it's enforced
-
-- **The veto stamp** (`index.html`, pre-paint): a boot script reads `localStorage['kol-theme']` and stamps `document.documentElement.dataset.theme` **only if** the stored value is `dark` or `light`. No stored choice → **no stamp**, so the theme CSS's `:root:not([data-theme])` system-follow rule runs. Stamping pre-paint means no FOUC and no inverted first click.
-- **The toggle** sits top-right on the board and stats pages (not in any overlay) and persists to the same `localStorage` key (`THEME_STORAGE_KEY 'kol-theme'` in kol-framework's theme.js).
-
-## The page canvas
-
-The DS themes **components**, never the page. `src/index.css` owns the canvas:
-
-```css
-body {
-  background-color: var(--kol-surface-primary);
-  color: var(--kol-surface-on-primary);
-}
-```
-
-Drop this and the page stays browser-white in dark mode.
-
-## The stage reserve knob
-
-`--chess-stage-reserve` — the height (chrome above + below the board) subtracted from the viewport when the square board caps its own width (`src/board/Stage.jsx`). Default `200px`; set it on any ancestor to re-budget the board when surrounding chrome changes.
+`public/fonts/` holds the files kol-theme asks for by address: `inter/`, `special-gothic/` and `tg-typefaces/`. A new version of the theme may ask for another; a missing one answers 404 and the text falls back.

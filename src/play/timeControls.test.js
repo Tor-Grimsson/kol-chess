@@ -1,18 +1,13 @@
-// Run: node --test src/play/timeControls.test.js
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { classify, PRESETS, findControl, formatClock, engineMovetime, UNLIMITED, thinkTimeMs, MIN_THINK_MS, MAX_THINK_MS } from './timeControls.js'
 
 test('classification follows base + 40x increment, not base alone', () => {
-  // 3+0 is blitz; 3+2 estimates 180 + 80 = 260, still blitz
   assert.equal(classify(180, 0), 'blitz')
   assert.equal(classify(180, 2), 'blitz')
-  // 2+1 estimates 120 + 40 = 160 — bullet, though the base alone is over 2 min
   assert.equal(classify(120, 1), 'bullet')
-  // 10+0 rapid, 15+10 estimates 900 + 400 = 1300 — still rapid
   assert.equal(classify(600, 0), 'rapid')
   assert.equal(classify(900, 10), 'rapid')
-  // 30+20 estimates 1800 + 800 = 2600 — classical
   assert.equal(classify(1800, 20), 'classical')
   assert.equal(classify(15, 0), 'ultrabullet')
 })
@@ -54,17 +49,13 @@ test('engine think-time scales with the control and stays inside human bounds', 
 })
 
 test('thinkTimeMs scales the recorded share to the chosen clock', () => {
-  const blitz = findControl('3+0')      // 180s base
-  const classical = findControl('30+0') // 1800s base
+  const blitz = findControl('3+0')
+  const classical = findControl('30+0')
 
-  /* d=141 is the real value on 1.c4 — 1.41% of the clock. */
   assert.equal(thinkTimeMs(141, blitz), 2538)
-  /* Same move, ten times the clock, ten times the pause — until the cap. */
   assert.equal(thinkTimeMs(141, classical), MAX_THINK_MS)
 
-  /* d=14 is 1.e4: he never thinks about it — a quarter second, not a stall. */
   assert.equal(thinkTimeMs(14, blitz), 252)
-  /* Only a genuinely tiny share hits the floor, so a pause is never fake lag. */
   assert.equal(thinkTimeMs(1, blitz), MIN_THINK_MS)
 })
 
@@ -75,7 +66,7 @@ test('thinkTimeMs is null where there is no record, and never unbounded', () => 
   assert.equal(thinkTimeMs(99999, blitz), MAX_THINK_MS, 'clamped, not a 45s stare')
 })
 
-test('Unlimited still pauses — it borrows a nominal clock', () => {
+test('Unlimited still pauses: it borrows a nominal clock', () => {
   const unlimited = findControl('Unlimited')
   assert.equal(unlimited.base, null)
   const ms = thinkTimeMs(141, unlimited)

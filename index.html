@@ -1,23 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-default="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon/favicon-kol-ds.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>kol-chess</title>
-    <!-- Theme boot: stamp ONLY a saved choice pre-paint. Nothing saved → no
-         stamp, so the theme CSS's :root:not([data-theme]) system-follow runs
-         (law: explicit > system > light — theme ≥0.11.6). Stamping a value
-         here would veto the OS. Key/values match @kolkrabbi/kol-framework
-         theme.js (THEME_STORAGE_KEY 'kol-theme'). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Chess</title>
+    <meta name="theme-color" content="#121215" />
     <script>
       try {
-        var t = localStorage.getItem('kol-theme');
-        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-      } catch (e) { /* storage blocked — fall through to system-follow */ }
+        if (localStorage.getItem('kol-theme-v') !== '3') {
+          localStorage.removeItem('kol-theme')
+          localStorage.removeItem('theme')
+          localStorage.setItem('kol-theme-v', '3')
+        }
+        var t = localStorage.getItem('kol-theme')
+        document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : 'dark'
+      } catch (e) {}
     </script>
-    <!-- Umami analytics — uncomment to opt in -->
-    <!-- <script defer src="https://analytics.example.com/script.js" data-website-id="YOUR_WEBSITE_ID"></script> -->
   </head>
   <body>
     <div id="root"></div>

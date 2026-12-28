@@ -1,10 +1,10 @@
 ---
-title: Database page
+title: Database
 type: guide
 status: active
-updated: 2026-08-26
+updated: 2026-12-28
 audience: internal
-description: The /database page — DuckDB-WASM setup, the games table schema, the Query / Browse / Learn tabs, and how to add canned queries and Learn lessons.
+description: How DuckDB runs in the browser over the archive, the games table, and how to add a ready query or a lesson.
 aliases:
   - database
 tags:
@@ -12,25 +12,27 @@ tags:
   - domain/data
   - domain/sql
 sources:
-  - src/database/duck.js
-  - src/database/QueryConsole.jsx
-  - src/database/LearnTab.jsx
-  - src/database/DatabasePage.jsx
+  - src/brains/duck.live.js
+  - src/brains/schema.js
+  - src/database/engine.js
+  - src/database/DatabaseHome.jsx
+  - src/docs/03-database/01-lessons.md
 related:
   - "[[../02-data-pipeline/INDEX|data pipeline]]"
+  - "[[../05-app/05-database|the Database screen]]"
 ---
 
-# Database page
+# Database
 
-`/database` puts a real SQL engine over the full 27.2k-game archive — **in the browser**. DuckDB-WASM, fully self-hosted: wasm + workers come from the installed package via Vite `?url` imports, no CDN dependency beyond the B2 game data itself (`src/database/duck.js`).
+`/database` puts a real SQL engine over the whole archive, in the browser. The screen is `@kolkrabbi/kol-database`; what it holds is on [[../05-app/05-database|its own page]]. This page is the engine under it.
 
 ## Setup
 
-One shared init promise per session (`getDb()`): select bundle → spawn worker → `loadFullDataset()` → register the JSON as a file → `CREATE TABLE games AS SELECT … FROM read_json_auto('games.json')`. Re-visits reuse the connection; the ingest happens once.
+`getDb()` in `src/brains/duck.live.js` runs once a session: it picks the bundle, starts the worker, reads the archive (`loadFullDataset()`), registers it as a file and makes the table from it. The wasm and the workers come from the installed package. DuckDB fetches its own `json` extension from `extensions.duckdb.org` the first time.
 
 ## The `games` table
 
-One table, flattened from the adapter's nested game-meta at ingest — a single-level schema queries better than structs.
+One table, flattened when it is read in.
 
 | Column | Type |
 |---|---|
@@ -47,18 +49,12 @@ One table, flattened from the adapter's nested game-meta at ingest — a single-
 | `eco` | VARCHAR |
 | `url` | VARCHAR |
 
-## The three tabs
+The list the screen shows is `src/brains/schema.js`. A new column goes in there and in `INGEST` in `src/brains/duck.live.js`.
 
-Tabs stay mounted — table scope and query results survive switches.
+## Add a ready query
 
-- **Query** — the SQL console (`QueryConsole.jsx`): CodeMirror with SQL highlighting, **⌘⏎ runs**, a Columns insert-menu, per-column result profiles (type / distinct / min–max), canned queries, and saved queries + run history in `localStorage` (`kol-chess-sql-saved` / `kol-chess-sql-history`).
-- **Browse** — the archive table (`GameArchiveTable` from kol-chess); **Load here** hands the game to the board via `queueGame` → `/analysis` consumes it on mount.
-- **Learn** — 8 lessons from "Tables, rows, columns" to window functions, then a **Find games** block of 8 question-shaped filter recipes (F1–F8, each naming the one value to swap) (`LearnTab.jsx`); a card's example lands in the Query console pre-filled.
+Add `{ title, sql }` to `SUGGESTED` in `src/database/engine.js`. It stands under Saved queries.
 
-## HOW-TO: add a canned query
+## Add a lesson
 
-Edit `CANNED` at the top of `src/database/QueryConsole.jsx` — `{ label, sql }`. It appears in the canned row above the editor. Current set: Win rate by color · Most-played opponents · Games per year · Blitz rating march.
-
-## HOW-TO: add a Learn lesson
-
-Edit `LESSONS` (curriculum) or `RECIPES` (Find games) in `src/database/LearnTab.jsx` — `{ n, title, body, sql }`. Keep the sequence didactic: each lesson leans on the previous one's concept, and every `sql` must run against the `games` schema above.
+The lessons are pages of Docs in `src/docs/03-database/`: `01-lessons.md`, `02-find-games.md` and `03-openings.md`. A lesson is a chapter (`##`) with its text and its query in a `block query` fence. Each query must run against the table above.

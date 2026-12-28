@@ -100,12 +100,8 @@ test('checkmate and draw agree with chess.js', () => {
   assert.equal(stale.isCheckmate(), false)
 })
 
-/* THE REASON THIS MODULE EXISTS. chess.js 1.4.0 offers no castle here at all. */
 test('Chess960: the king castles onto its own rook', () => {
   const fen = '4k3/8/8/8/8/8/8/RK6 w A - 0 1'
-  /* Here the king on b1 can BOTH step to c1 and castle (landing on c1), so the
-   * landing square is ambiguous and the castle must be published on the rook
-   * square. Both moves stay reachable and mean different things. */
   const offered = new Chess(fen).dests().get('b1')
   assert.ok(offered.includes('a1'), 'the castle is offered on the rook square')
   assert.ok(offered.includes('c1'), 'the plain king step is still offered')
@@ -119,19 +115,11 @@ test('Chess960: the king castles onto its own rook', () => {
   const step = new Chess(fen).move({ from: 'b1', to: 'c1' })
   assert.equal(step.san, 'Kc1', 'the same square as a plain move stays a plain move')
 
-  /* chess.js cannot even LOAD this position — Shredder-FEN castling rights are
-   * rejected outright. If this stops throwing, chess.js gained 960 and the
-   * migration is worth revisiting. */
   assert.throws(() => new Legacy(fen), /castling availability is invalid/)
 })
 
-/* A KNOWN, ACCEPTED DIFFERENCE. chessops resolves SAN by piece and target and
- * ignores a spurious capture flag; chess.js rejects the token. The resulting
- * position is identical — it is the move the notation meant — and leniency is
- * what 27k scraped chess.com PGNs want. Documented so it is not read as a bug. */
 test('sloppy SAN: chessops recovers where chess.js refuses', () => {
   const fen = '4k3/8/8/8/8/8/8/4K2R w K - 0 1'
-  /* h8 is empty, so the capture flag is wrong — the intended move is plainly Rh8 */
   assert.equal(new Chess(fen).move('Rxh8').san, 'Rh8+')
   assert.throws(() => new Legacy(fen).move('Rxh8'))
 })
@@ -174,9 +162,6 @@ test('epdOf strips the counters', () => {
   assert.equal(epdOf(INITIAL_FEN), 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -')
 })
 
-/* THE SEAM THE BOARD NOW CONSUMES (kol-chess 0.10.0). `dests()` is handed
- * straight to `<ChessBoard dests>`, so its shape is a contract with the DS, not
- * an internal detail — a Map keyed by square with an array of target squares. */
 test('dests() is the Map<from, to[]> the board contract expects', () => {
   const d = new Chess().dests()
   assert.ok(d instanceof Map)
@@ -186,11 +171,9 @@ test('dests() is the Map<from, to[]> the board contract expects', () => {
   assert.ok(tos.every((t) => /^[a-h][1-8]$/.test(t)))
 })
 
-test('a 960 castle appears in dests — the whole point of the seam', () => {
+test('a 960 castle appears in dests: the whole point of the seam', () => {
   const fen = '4k3/8/8/8/8/8/8/RK6 w A - 0 1'
   const offered = new Chess(fen).dests().get('b1')
   assert.ok(offered.includes('a1'), 'the castle, on the rook square')
-  /* chess.js cannot even load this position, which is why the board asking it
-     for legality made 960 impossible rather than merely unimplemented. */
   assert.throws(() => new Legacy(fen))
 })
