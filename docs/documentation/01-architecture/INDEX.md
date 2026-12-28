@@ -30,7 +30,7 @@ One React app, eight screens in one frame, no server. The chess parts, the scree
 
 | Folder | Holds |
 |---|---|
-| `src/main.jsx` | the addresses |
+| `src/main.jsx` | the addresses, and taking the boot curtain away |
 | `src/chess/` | the chess parts: the board, the pieces, the notation, the player bars, the cards, and their styles (`chess.css`); see [[../06-parts/INDEX\|the parts]] |
 | `src/screens/` | the screens, the frame (`Frame.jsx`), Home's rail, the row and the card of a game, the filters |
 | `src/play/` | a game against the bot: the opponents, the opening books, the clocks, the encoder the model reads |

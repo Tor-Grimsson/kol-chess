@@ -30,7 +30,7 @@ pnpm test
 | Folder | Holds |
 |---|---|
 | `src/` | the app, with the chess parts in `src/chess/`; the map is in [docs/documentation/01-architecture](docs/documentation/01-architecture/INDEX.md) |
-| `public/` | the opening books, the bot's model, the engine, the portraits, the fonts |
+| `public/` | the opening books, the bot's model, the engine, the portraits, the fonts, the icons, the share picture |
 | `scripts/` | what builds the books |
 | `train/` | the Python that trains the bot and writes `public/models/` |
 | `tools/` | the phone checks |

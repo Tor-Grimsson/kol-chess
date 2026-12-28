@@ -57,6 +57,7 @@ that does. The **Remainder** is this repo's to do; the state is theirs to report
 
 | | Receipt | Destination | Last known | Remainder here |
 |---|---|---|---|---|
+| 🔵 | [chess-identity](outbox/chess-identity.md) | **kol-branding** — `~/dev/projects/kol-branding/lobby/INDEX.md` | 🔵 `filed` · synced 2026-12-28 | none until it ships |
 | 🟢 | [ShellDrawerOnRight](outbox/ShellDrawerOnRight.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` · synced 2026-09-01 — kol-shell 0.34.0 + kol-theme 0.120.0 (drawer mirrored right, travel rule retired, scrim a button) | none: the screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`) |
 | 🟢 | [FullscreenOverlayCloseIdiom](outbox/FullscreenOverlayCloseIdiom.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` · synced 2026-09-01 — kol-component 0.152.0 (bare nav X) + kol-theme 0.120.0 (right: 0) | none: the screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`) |
 | 🟢 | [DashDetailWrapsWithoutLeading](outbox/DashDetailWrapsWithoutLeading.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` · synced 2026-09-01 — kol-theme 0.120.1 + kol-dashboards 0.4.1: the lede is `.dash-lede` (10→12, lh 1.5); 0.120.0/0.4.0 minted a duplicate `.dash-subtitle` over the existing sub-heading and are deprecated | none: the screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`) |
@@ -72,6 +73,7 @@ that does. The **Remainder** is this repo's to do; the state is theirs to report
 
 ## History
 
+- **2026-12-28** — Filed `chess-identity` into **kol-branding** (🔵): the bishop mark and the SKÁK wordmark into kol-identity
 - **2026-12-27** — **`KolRelease1217-chess` and `ChessAppFromKol` taken out on the user's word** ("they have no business there yet"): kept in `~/dev/projects/kol-ds-ui/_local/retired/376-chess-repo-tickets/`
 - **2026-12-19** — 🔵 **`KolRelease1217-chess` amended from kol-ds-ui**: the Button release, its new names and the uses here
 - **2026-12-17** — 🔵 **`KolRelease1217-chess` filed from kol-ds-ui**: move to the 2026-12-17 KOL release

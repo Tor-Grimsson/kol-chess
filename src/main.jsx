@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ModalProvider } from '@kolkrabbi/kol-component'
@@ -20,10 +20,17 @@ const FromA = () => {
   return <Navigate to={{ pathname: pathname.replace(/^\/a\/*/, '/'), search, hash }} state={state} replace />
 }
 
+/** Takes the boot curtain in `index.html` away once the first screen is drawn. */
+const BootDone = () => {
+  useEffect(() => { document.getElementById('boot')?.remove() }, [])
+  return null
+}
+
 installPointerFocus()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <BootDone />
     <BrowserRouter>
       <ModalProvider>
         <Routes>

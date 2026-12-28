@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- the screens in src/main.jsx; add a row when a screen is added -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://chess.kolkrabbi.io/</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/games</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/analysis</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/play</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/database</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/stats</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/docs/general</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/docs/bot</loc></url>
+  <url><loc>https://chess.kolkrabbi.io/docs/insights</loc></url>
+</urlset>

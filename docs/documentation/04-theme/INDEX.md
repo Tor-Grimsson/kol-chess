@@ -13,6 +13,7 @@ tags:
 sources:
   - index.html
   - src/index.css
+  - public/manifest.webmanifest
 related:
   - "[[../01-architecture/INDEX|architecture]]"
 ---
@@ -33,3 +34,14 @@ The script in `index.html` also clears a choice saved by an older version of the
 ## Fonts
 
 `public/fonts/` holds the files kol-theme asks for by address: `inter/`, `special-gothic/` and `tg-typefaces/`. A new version of the theme may ask for another; a missing one answers 404 and the text falls back.
+
+## The mark and the head
+
+| What | Where |
+|---|---|
+| The mark, a bishop with a diagonal cut | `public/svg/favicon.svg`; the home-screen tiles in `public/touch-icons/` |
+| The wordmark, SKÁK | the boot curtain in `index.html`; the share picture `public/og/chess.png` |
+| Description, canonical, share tags | `index.html`, and the same description in `public/manifest.webmanifest` |
+| What a crawler may read | `public/robots.txt`, `public/sitemap.xml` |
+
+The canonical address is `chess.kolkrabbi.io`. The curtain stands until React's first commit, when `BootDone` in `src/main.jsx` removes it. The dev server draws its own letter tile in place of the favicon. A new screen gets a row in the sitemap.

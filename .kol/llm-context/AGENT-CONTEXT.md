@@ -14,11 +14,11 @@ Current project state + operational reference. Updated at the end of each signif
 For chronological detail see `session-log/`. For load-bearing decisions see `ARCHITECTURE.md`. For decision history / alternatives considered see `../HISTORY.md`. For speculative future work see `../llm-plan/`.
 
 **Last updated:**
+- 2026-12-28: [Chess has its own mark (a bishop), the SKÁK wordmark, a boot curtain and the full head for sharing, search and the home screen; `chess-identity` filed into kol-branding](session-log/2026-12-28-chess-mark-wordmark-front-door.md)
 - 2026-12-28: [General, the first page of Docs, counted from the archive; the queued ticket closed and returned; docs, receipts and this file in line with the moved app; the books and the model ruled to stay here](session-log/2026-12-28-general-docs-page-ticket-closed-docs-in-line.md)
 - 2026-12-28: the app from kol-ds-ui replaced the old one, live, with the chess parts as its own source (kol-ds-ui `plan-2026-12-27-next-chess-move-side-rail-folders.md` W1, W2, 6.4, 9.1; its session log `2026-12-28-chess-leaves-side-rail-old-showcase-retired.md`)
 - 2026-09-01 — [Mobile review round 2: eight items — presets lg/primary, sheet headline cut, insight cards off the 496px row floor, master portraits on the roster; three DS tickets filed AND shipped (drawer mirrored right, one close idiom, `.dash-lede`), one caught minting a duplicate class and re-shipped](session-log/2026-09-01-mobile-review-round-2-portraits.md)
 - 2026-09-01 — [Mobile field review: font-folder case bug fixed live, favicon style leak found + hardened upstream, PlayerBar, confirms, first-person voice; 3 DS tickets filed AND closed same day](session-log/2026-09-01-mobile-field-review-fixes.md)
-- 2026-09-01 — [The personality model: chessops migration, a policy net on 974,566 positions replacing the 3-move book (42.93% move-match), /play as a lobby, /bot dissecting the Python](session-log/2026-09-01-personality-model-play-lobby.md)
 
 > The four KOL briefs in `docs/` (`DESIGN-SYSTEM-AUDIT.md`, `-2.0`, `-3.0`, `-4.0`) are history: all resolved, and the files they name are the old app's. A fault in a KOL package is fixed in kol-ds-ui, published, then bumped here. The chess parts are this repo's own since 2026-12-28 (`src/chess/`): their fault is fixed here.
 
@@ -59,7 +59,7 @@ The archive is a snapshot to 2025-11-02 and nothing here refreshes it: the expor
 - **pnpm's release-age gate vs same-day KOL publishes** — `pnpm-workspace.yaml` now excludes the whole `'@kolkrabbi/*'` scope from `minimumReleaseAge` (the per-version excludes pnpm auto-adds re-gate every new publish). `pnpm outdated "@kolkrabbi/*"` is trustworthy again — it agreed with `npm view` on all five (2026-08-30). *(Brief 3.0 board interactivity + the `atomic` icon miss are both RESOLVED — console is fully clean.)*
 - **Every KOL package stays in `optimizeDeps.exclude` and `resolve.dedupe`** (the `KOL` list in `vite.config.js`, kol-growth and kol-markdown included). They ship raw source; `import.meta.glob` dies in a prebundle, and a prebundled importer of kol-icons can carry a broken copy. A new KOL package joins the list, and gets an `@source` line in `src/index.css` if it draws. CommonJS under an excluded package is force-included (`react-syntax-highlighter`, `embla-carousel-react`, `react-markdown`), or dev serves it raw and the app is blank. Icons vanish anyway: move `node_modules/.vite` away and restart dev.
 
-The fonts are in `public/fonts/`, exactly what kol-theme asks for: `inter/`, `special-gothic/`, `tg-typefaces/`. Right Grotesk and JetBrains Mono are in `_local/retired/001-old-app/`. The favicon is `public/favicon/favicon-kol-ds.svg`; the dev server draws its own letter tile in its place. KOL questions (the touch floor, table scroll) are ruled in kol-ds-ui's lobby: a package fault goes there as a ticket (receipts in `lobby/outbox/`), never as an override here.
+The fonts are in `public/fonts/`, exactly what kol-theme asks for: `inter/`, `special-gothic/`, `tg-typefaces/`. Right Grotesk and JetBrains Mono are in `_local/retired/001-old-app/`. The favicon is `public/svg/favicon.svg`, the bishop; the dev server draws its own letter tile in its place. The icons and the share picture are this repo's own copies until kol-identity ships `chess/` (`lobby/outbox/chess-identity.md`). KOL questions (the touch floor, table scroll) are ruled in kol-ds-ui's lobby: a package fault goes there as a ticket (receipts in `lobby/outbox/`), never as an override here.
 
 ---
 
@@ -74,7 +74,8 @@ The fonts are in `public/fonts/`, exactly what kol-theme asks for: `inter/`, `sp
 
 | file | role | hot edit points |
 |---|---|---|
-| `src/main.jsx` | the addresses, and the old ones that redirect | routes |
+| `index.html` | the head (description, canonical, share and home-screen tags) and the boot curtain | the description is also in `public/manifest.webmanifest` |
+| `src/main.jsx` | the addresses, the old ones that redirect, and `BootDone`, which removes the curtain | routes; a new screen gets a row in `public/sitemap.xml` |
 | `src/screens/Frame.jsx` | the frame: switcher, main menu, Cmd+K, the Settings window, the places bar on a phone | `SCREENS`, `SHORTCUTS`, the settings sections |
 | `src/screens/` | a file per screen, Home's rail, `GameRow.jsx` (a game as a row, a card, a small board), the filters | card and row anatomy |
 | `src/chess/` | the chess parts (`index.js` lists them) and their styles, `chess.css` | the board's sizes, the `--chess-*` tokens |
