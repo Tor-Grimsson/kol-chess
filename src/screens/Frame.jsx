@@ -36,6 +36,7 @@ const SHORTCUTS = [
     { label: 'Jump to start, jump to end', combo: 'Home End' },
     { label: 'Flip board', combo: 'F' },
     { label: 'Find a game', combo: 'G' },
+    { label: 'Left rail, right rail', combo: '[ ]' },
   ] },
 ]
 

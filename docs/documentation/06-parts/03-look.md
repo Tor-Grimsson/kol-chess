@@ -28,6 +28,21 @@ related:
 | Board | One set centred on the canvas, a player bar over and under it, a panel beside it as tall as the set, 0.54 of the board wide with a 0.04 gutter. Board and Play draw it at one size |
 | Panel | Filled cells, solid icon over word, the unlit ones darker than the panel, no line under the row; on Board's Moves cell an underline row under them; the controls at its foot |
 
+## Piece sizes
+
+Every set is drawn to these, in percent of the square, read off chess.com's board.
+
+| Piece | High |
+|---|---|
+| Pawn | 69 |
+| Rook | 75 |
+| Knight | 81 |
+| Bishop | 83 |
+| Queen | 80 |
+| King | 84 |
+
+Every foot stands 9 over the square's edge. A file is a 96 box drawn at 88% of the square (`getPieceSize` in `src/chess/apparatus/ChessBoard.jsx`), so the foot line is 92.73 in it. Set 2's black pieces are measured without their white halo.
+
 ## Placement
 
 Read off [[04-references|chess.com analysis]].

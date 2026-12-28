@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 const KEY = 'kol-chess-prefs'
-const DEFAULTS = { pieceSet: 'default', boardTheme: 'green-white', depth: 18, lines: 3, arrow: true, coordinates: 'inside', highlightLast: true, showLegal: true, year: 'any', band: 'any', engineElo: 1700, starred: [], gamesView: 'grid', reviews: {} }
+const DEFAULTS = { pieceSet: 'default', boardTheme: 'green-white', depth: 18, lines: 3, arrow: true, coordinates: 'inside', highlightLast: true, showLegal: true, year: 'any', band: 'any', engineElo: 1700, starred: [], gamesView: 'grid', reviews: {}, boardRails: { left: true, right: false } }
 
 const read = () => {
   try {

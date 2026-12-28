@@ -16,6 +16,7 @@ import { formatClock } from '../play/timeControls.js'
 import { SCREENS, useBoardSettings, useFrame, useOwnFoot, useScreenMenus } from './Frame.jsx'
 import { gameColumns } from './GameRow.jsx'
 import Explore from './Explore.jsx'
+import { AnalysisRail, SameOpening } from './BoardRails.jsx'
 
 const CELLS = [{ value: 'moves', label: 'Moves', icon: 'list-bullet' }, { value: 'engine', label: 'Engine', icon: 'bolt-solid' }, { value: 'review', label: 'Review', icon: 'star-solid' }, { value: 'explore', label: 'Explore', icon: 'compass-solid' }]
 const SUBS = [{ value: 'moves', label: 'Moves' }, { value: 'info', label: 'Info' }, { value: 'openings', label: 'Openings' }]
@@ -35,7 +36,7 @@ function Screen({ onGame }) {
   const { state } = useLocation()
   const [archive, setArchive] = useState(false)
   const [paste, setPaste] = useState(false)
-  const [collapsed, setCollapsed] = useState(true)
+  const [reviewing, setReviewing] = useState(false)
   const [fileOpen, setFileOpen] = useState(false)
   const [tab, setTab] = useState('moves')
   const [sub, setSub] = useState('moves')
@@ -48,6 +49,19 @@ function Screen({ onGame }) {
   const navigate = useNavigate()
   const [rail, setRail] = useState(null)
   const [rest, setRest] = useState('half')
+  const { left: leftOpen, right: rightOpen } = prefs.boardRails
+  const showRail = (side, open) => setPref('boardRails', (held) => ({ ...held, [side]: open }))
+  const openCell = (value) => {
+    if (phone || !rightOpen || (value !== 'engine' && value !== 'review')) return setTab(value)
+    setTab('moves')
+    if (value === 'engine') engine?.setEngineOn(true)
+    else setReviewing(true)
+  }
+  const showRight = (open) => {
+    showRail('right', open)
+    setReviewing(open && tab === 'review')
+    if (open && (tab === 'engine' || tab === 'review')) setTab('moves')
+  }
   const underBoard = useRef(null)
   const topBar = useRef(null)
   useOwnFoot(phone)
@@ -55,13 +69,11 @@ function Screen({ onGame }) {
 
   useEffect(() => { c.setPieceSet(prefs.pieceSet) }, [prefs.pieceSet]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { c.setBoardTheme(prefs.boardTheme) }, [prefs.boardTheme]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (c.pieceSet !== prefs.pieceSet) setPref('pieceSet', c.pieceSet) }, [c.pieceSet]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (c.boardTheme !== prefs.boardTheme) setPref('boardTheme', c.boardTheme) }, [c.boardTheme]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (state?.act === 'flip') c.toggleOrientation()
     if (state?.act === 'paste') setPaste(true)
-    if (state?.act === 'review') { setTab('review'); if (phone) setRail('engine') }
+    if (state?.act === 'review') { openCell('review'); if (phone) setRail('engine') }
   }, [state?.at]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -94,7 +106,7 @@ function Screen({ onGame }) {
   ]
   useScreenMenus([
     { label: 'File', submenu: [fileRows] },
-    { label: 'View', submenu: [[{ label: 'Flip board', icon: 'refresh', shortcut: 'F', run: c.toggleOrientation }, { label: collapsed ? 'Show the left rail' : 'Hide the left rail', icon: 'panel-left', run: () => setCollapsed((v) => !v) }]] },
+    { label: 'View', submenu: [[{ label: 'Flip board', icon: 'refresh', shortcut: 'F', run: c.toggleOrientation }, { label: leftOpen ? 'Hide the left rail' : 'Show the left rail', icon: 'panel-left', shortcut: '[', run: () => showRail('left', !leftOpen) }, { label: rightOpen ? 'Hide the right rail' : 'Show the right rail', icon: 'panel-right', shortcut: ']', run: () => showRight(!rightOpen) }]] },
   ])
 
   const q = find.trim().toLowerCase()
@@ -105,11 +117,21 @@ function Screen({ onGame }) {
   const closeFinder = () => { setFinder(false); setFind('') }
   const sans = c.notationPairs.flatMap((p) => [p.white?.san, p.black?.san]).filter(Boolean)
 
+  const facts = game && (
+    <>
+      <Fact label="Players">{game.player?.rating || 'No rating'} vs {game.opponent?.rating || 'No rating'}</Fact>
+      <Fact label="Result">{say(game.playerResult)}</Fact>
+      <Fact label="Time control">{say(game.timeClass)}</Fact>
+      <Fact label="Date">{dateOf(game) || 'No date'}</Fact>
+      {game.termination && <Fact label="Termination">{game.termination}</Fact>}
+    </>
+  )
+
   const left = (
     <RailResize token="kol-kolbox-rail-left" side="left">
       <LeftRail variant="editor"
-        collapsed={collapsed}
-        onCollapse={() => setCollapsed(true)}
+        onCollapse={() => showRail('left', false)}
+        shortcuts={{ minimize: '[' }}
         file={(
           <span ref={fileRef} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
             <ButtonSplit variant="ghost" menuLabel="File menu" aria-expanded={fileOpen}
@@ -120,7 +142,10 @@ function Screen({ onGame }) {
           </span>
         )}
         place={game?.month}
-        sections={[]}
+        sections={leftOpen ? [
+          { id: 'game', label: 'Game', children: facts ?? <Text as="p" variant="help" ink="body">No game is open.</Text> },
+          { id: 'opening', label: 'This opening', children: <SameOpening game={game} games={games} onLoad={load} /> },
+        ] : []}
       />
     </RailResize>
   )
@@ -138,11 +163,13 @@ function Screen({ onGame }) {
     <>
       {tab === 'moves' && sub === 'moves' && (
         <>
-          <ChessPanelRow data-engine-row>
-            <Switch size="sm" checked={Boolean(engine?.engineOn)} onChange={(on) => engine?.setEngineOn(on)} aria-label="Engine" />
-            <Text variant="label" ink="scream">Engine</Text>
-            <Text variant="value" ink="meta" className="ml-auto">Stockfish</Text>
-          </ChessPanelRow>
+          {(phone || !rightOpen) && (
+            <ChessPanelRow data-engine-row>
+              <Switch size="sm" checked={Boolean(engine?.engineOn)} onChange={(on) => engine?.setEngineOn(on)} aria-label="Engine" />
+              <Text variant="label" ink="scream">Engine</Text>
+              <Text variant="value" ink="meta" className="ml-auto">Stockfish</Text>
+            </ChessPanelRow>
+          )}
           <ChessPanelRow data-position-name>
             <Text variant="label" ink="strong" className="min-w-0 truncate">{(game && openingOf(game) && say(openingOf(game))) || 'Starting position'}</Text>
           </ChessPanelRow>
@@ -172,15 +199,7 @@ function Screen({ onGame }) {
             <MenuDropdown fused={false} variant="primary" size="xs" ariaLabel="Game" value={game?.id ?? ''} placeholder="No game"
               options={pickable} onChange={(id) => { setPicks(PICKS); load(games.find((g) => g.id === id) ?? game) }} />
           </div>
-          {game && (
-            <>
-              <Fact label="Players">{game.player?.rating || 'No rating'} vs {game.opponent?.rating || 'No rating'}</Fact>
-              <Fact label="Result">{say(game.playerResult)}</Fact>
-              <Fact label="Time control">{say(game.timeClass)}</Fact>
-              <Fact label="Date">{dateOf(game) || 'No date'}</Fact>
-              {game.termination && <Fact label="Termination">{game.termination}</Fact>}
-            </>
-          )}
+          {facts}
         </LabeledControlSection>
       )}
       {tab === 'moves' && sub === 'openings' && (
@@ -309,13 +328,18 @@ function Screen({ onGame }) {
   return (
     <EditorShell docked
       left={left}
+      right={<AnalysisRail reviewing={reviewing} onReview={() => setReviewing(true)} onHide={() => showRight(false)} />}
+      leftHidden={!leftOpen}
+      onLeftHidden={(hidden) => showRail('left', !hidden)}
+      rightHidden={!rightOpen}
+      onRightHidden={(hidden) => showRight(!hidden)}
     >
       <GamePaste chessData={chessData} onLoad={onGame} open={paste} onOpenChange={setPaste} trigger={false} anchor={fileRef} />
       <Menu aria-label="File menu" anchor={fileRef} open={fileOpen} onClose={() => setFileOpen(false)} onSelect={(r) => { setFileOpen(false); r.run?.() }} groups={[fileRows]} />
         <ChessDeskSet settings={boardSettings}
           top={c.orientation === 'white' ? bar(black, 'Black', 'black') : bar(white, 'White', 'white')}
           bottom={c.orientation === 'white' ? bar(white, 'White', 'white') : bar(black, 'Black', 'black')}
-          cells={CELLS} cell={tab} onCell={setTab}
+          cells={CELLS} cell={tab} onCell={openCell}
           sub={tab === 'moves' && <TabsRow fill size="md" tabs={SUBS} value={sub} onChange={setSub} />}
           panel={panel}
           foot={transport}

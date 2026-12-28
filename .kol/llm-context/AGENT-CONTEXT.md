@@ -14,11 +14,11 @@ Current project state + operational reference. Updated at the end of each signif
 For chronological detail see `session-log/`. For load-bearing decisions see `ARCHITECTURE.md`. For decision history / alternatives considered see `../HISTORY.md`. For speculative future work see `../llm-plan/`.
 
 **Last updated:**
+- 2026-12-28: [Every piece set at chess.com's heights, and `[` and `]` open two filled rails on the Board; a saved piece set no longer blanks it](session-log/2026-12-28-board-pieces-and-rails.md). The left rail loads open, the right one shut.
 - 2026-12-28: [Chess has its own mark (a bishop), the SKÁK wordmark, a boot curtain and the full head for sharing, search and the home screen; `chess-identity` filed into kol-branding](session-log/2026-12-28-chess-mark-wordmark-front-door.md)
 - 2026-12-28: [General, the first page of Docs, counted from the archive; the queued ticket closed and returned; docs, receipts and this file in line with the moved app; the books and the model ruled to stay here](session-log/2026-12-28-general-docs-page-ticket-closed-docs-in-line.md)
 - 2026-12-28: the app from kol-ds-ui replaced the old one, live, with the chess parts as its own source (kol-ds-ui `plan-2026-12-27-next-chess-move-side-rail-folders.md` W1, W2, 6.4, 9.1; its session log `2026-12-28-chess-leaves-side-rail-old-showcase-retired.md`)
 - 2026-09-01 — [Mobile review round 2: eight items — presets lg/primary, sheet headline cut, insight cards off the 496px row floor, master portraits on the roster; three DS tickets filed AND shipped (drawer mirrored right, one close idiom, `.dash-lede`), one caught minting a duplicate class and re-shipped](session-log/2026-09-01-mobile-review-round-2-portraits.md)
-- 2026-09-01 — [Mobile field review: font-folder case bug fixed live, favicon style leak found + hardened upstream, PlayerBar, confirms, first-person voice; 3 DS tickets filed AND closed same day](session-log/2026-09-01-mobile-field-review-fixes.md)
 
 > The four KOL briefs in `docs/` (`DESIGN-SYSTEM-AUDIT.md`, `-2.0`, `-3.0`, `-4.0`) are history: all resolved, and the files they name are the old app's. A fault in a KOL package is fixed in kol-ds-ui, published, then bumped here. The chess parts are this repo's own since 2026-12-28 (`src/chess/`): their fault is fixed here.
 
@@ -44,14 +44,19 @@ For chronological detail see `session-log/`. For load-bearing decisions see `ARC
 
 - Every screen draws on the live archive with 0 console errors, the engine scores, the bot answers from the model, a query runs in DuckDB (checked 2026-12-28). 109 tests.
 - Games opens a game from the archive on the Board with its own moves. The Board's game finder (`G`) and Info's game picker list the whole archive.
+- The Board's rails, the left open and the right shut at first, then remembered (`boardRails` in `src/lib/prefs.js`): `[` the game's facts, his record in the opening and ten games in it; `]` the engine and the review. Contents in `src/screens/BoardRails.jsx`.
 - Docs opens on General; its query runs in the Database screen and returns the page's own counts (checked 2026-12-28).
 
 ## What's pending
 
 The archive is a snapshot to 2025-11-02 and nothing here refreshes it: the export and the build ran in kol-website in 2025 (`docs/documentation/02-data-pipeline/INDEX.md` § Refresh). The books and the model live here, in `public/books/` (19 MB) and `public/models/` (9.4 MB), ruled 2026-12-28 ("here for now").
 
+Open from `../llm-plan/04-board-pieces-and-rails.md`: Play's empty left rail (parked).
+
 ## Active known issues
 
+- **Two faults in the extra piece sets, not fixed:** set 1 has its black and white pieces swapped, set 3's white pieces are see-through.
+- **Piece heights are one table for every set** (`docs/documentation/06-parts/03-look.md`): a new or changed piece file goes on the 92.73 foot line of its 96 box.
 - **`onnxruntime-web` must NOT be given a `wasmPaths` override pointing at `public/`.** It loads its wasm by dynamic import; Vite marks that request `?import`, and a file served raw from `public/` cannot answer a module request — 500, and the model silently never loads. Left alone the assets resolve through the module graph (dev serves them, Rollup emits them).
 - **A kol-theme bump needs `rm -rf node_modules/.vite` and a dev restart** or the browser keeps serving the previous CSS: a new class silently does not exist while its inline custom property already does. Cost an hour on 2026-09-01 and was nearly filed as a DS defect.
 - **Clock flagging is now verified live** (watched 1+0 hit 0:00 — "Flagged — you lose on time", board locks) and all nine masters reply in book with zero console errors. **Still logic-only: the promotion picker** — its contract is locked in `src/play/promotion.test.js` (detection, all four pieces, capture-promotions, underpromotion) but no game has reached the 8th rank in a browser.

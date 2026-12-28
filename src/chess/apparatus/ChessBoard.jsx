@@ -54,8 +54,8 @@ const getBoardSize = (size) => {
   return sizeMap[size] || size
 }
 
-const getPieceSize = (size, pieceSet = 'default') => {
-  if (size === 'fluid') return pieceSet === 'default' ? '80%' : '75%'
+const getPieceSize = (size) => {
+  if (size === 'fluid') return '88%'
   const sizeMap = {
     sm: '44px',
     md: '64px',
@@ -224,7 +224,7 @@ const ChessBoard = ({ fen, size = 'desktop', orientation = 'white', showPieces =
 
   const isFluid = size === 'fluid'
   const boardPixelSize = getBoardSize(size)
-  const piecePixelSize = getPieceSize(size, pieceSet)
+  const piecePixelSize = getPieceSize(size)
   const squarePixelSize = isFluid ? '100%' : `${parseInt(boardPixelSize) / 8}px`
   const coordinatePaddingClass = isFluid ? 'chess-coord--fluid' : size === 'mobile' ? 'p-1' : size === 'tablet' ? '!p-1.5' : 'p-2'
   const coordinateTypographyClass = isFluid ? '' : size === 'mobile' ? 'kol-helper-8' : 'kol-helper-12'

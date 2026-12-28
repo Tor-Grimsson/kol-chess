@@ -73,7 +73,7 @@ The bars are 40 high and 8 from the board. The panel is 0.54 of the board's side
 
 | Rule | Detail |
 |---|---|
-| Fluid pieces | the default set takes 80% of a square, the other sets 75% |
+| Fluid pieces | every set takes 88% of a square; the heights are on [[03-look\|Chess look]] |
 | Small boards | `detail="low"` on `ChessBoard` and `ChessPiece` draws the default pieces as plain shapes, for a caller that asks for it. No KOL part does: `ChessGameCard` and `ChessHoverBoard` draw the picked set's own pieces, the same as on the play board |
 | Dragging | the piece follows the pointer; no ring on the square under it |
 

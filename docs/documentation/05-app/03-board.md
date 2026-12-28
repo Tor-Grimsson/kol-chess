@@ -12,6 +12,7 @@ sources:
   - src/chess/apparatus/ChessDeskSet.jsx
   - src/chess/apparatus/ChessPhoneSet.jsx
   - src/screens/Analysis.jsx
+  - src/screens/BoardRails.jsx
   - src/chess/apparatus/clocks.js
 tags:
   - project/kol-chess
@@ -44,12 +45,12 @@ The frame's own rules are on the Chassis page of kol-ds-ui's docs.
 | Region | Here it holds |
 |---|---|
 | Switcher | Board lit; its main menu has File and View |
-| Left rail | shut at first, so the switcher stands alone; it holds the game's name and the File menu, and no games. View, Show the left rail opens it |
+| Left rail | open at first; `[` shuts and opens it. It holds the game's name and the File menu, section Game (the facts Info lists), and section This opening: his record in the open game's opening as a result bar, then his ten latest other games in it. A press loads one |
 | Canvas | one set, centred, the same one [[04-play\|Play]] draws: the board, a player bar over and under it, and the set's panel beside it from the top bar's top to the bottom bar's bottom |
 | Player bars | a square picture as tall as the clock, on the clock's ground, the player's name, rating and the pieces this player has taken, then the clock at the board's right edge |
 | Gear | at the right end of the foot's actions row; its menu holds Piece set and Board theme |
 | Panel | four cells, Moves, Engine, Review and Explore, then the lit cell's content, which scrolls, then the foot |
-| Right rail | none; the set's panel takes its place |
+| Right rail | shut at first. `]` opens it: section Engine, with its switch, and section Review, which starts on Review game. While it is open the panel's Engine and Review cells act in it and the panel stays on Moves, so there is one evaluation in the page |
 | Dock | none; the panel's foot holds the move controls |
 
 ### The panel
@@ -93,11 +94,11 @@ Nothing. A game arrives through `lib/gameHandoff.js`.
 
 ## Parts
 
-`EditorShell`, `LeftRail`, `Menu` (the File menu and the gear), `CommandOverlay` (the game finder), `TabsRow` (`cell`, then the underline row), `Switch`, `LabeledControlSection`, `LabeledControl`, `MenuDropdown`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `ChessBoard`, `NotationPanel`, `PiecePalette`, `GamePaste`, `ChessPanelRow` (the engine, the position's name, setup), `ChessExploreRow` and `GameArchiveOverlay` (Open game). `ChessDeskSet` lays the set out; the screen hands it the gear's groups (`settings`, from `useBoardSettings`). On a phone: `ChessPhoneSet`, `ChessPlayerBar`, `ChessExploreRow`, `GamePaste inline`, and kol-shell's `PhoneTopBar`, `PhoneRail`, `PhoneRailPage`, `PhoneRow` and `PhoneCatalog`. The app's own parts are on [[../06-parts/01-chess-system|Chess system]].
+`EditorShell`, `LeftRail`, `Rail` with `RailHeader` (the right rail), `TreeRow` and `ChessResultBar` (This opening), `Menu` (the File menu and the gear), `CommandOverlay` (the game finder), `TabsRow` (`cell`, then the underline row), `Switch`, `LabeledControlSection`, `LabeledControl`, `MenuDropdown`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `ChessBoard`, `NotationPanel`, `PiecePalette`, `GamePaste`, `ChessPanelRow` (the engine, the position's name, setup), `ChessExploreRow` and `GameArchiveOverlay` (Open game). `ChessDeskSet` lays the set out; the screen hands it the gear's groups (`settings`, from `useBoardSettings`). On a phone: `ChessPhoneSet`, `ChessPlayerBar`, `ChessExploreRow`, `GamePaste inline`, and kol-shell's `PhoneTopBar`, `PhoneRail`, `PhoneRailPage`, `PhoneRow` and `PhoneCatalog`. The app's own parts are on [[../06-parts/01-chess-system|Chess system]].
 
 ## Keys
 
-← → step, Space plays, Home and End jump, `F` flips, `G` finds a game. ⌘K command, ⌘, settings, `S` shortcuts, `\` hides the switcher.
+← → step, Space plays, Home and End jump, `F` flips, `G` finds a game, `[` opens or shuts the left rail and `]` the right one. View has both too, and each is remembered in this browser. ⌘K command, ⌘, settings, `S` shortcuts, `\` hides the switcher.
 
 ## Search
 
@@ -131,4 +132,4 @@ Empty: the starting position. A PGN that does not parse falls back to it.
 
 Clocks: a game with a time control shows both. Each reads the time left after the move on the board where the game's record carries clock times, else the control's start time, and the side to move is lit. A daily or unlimited game, and a set-up position, have none.
 
-Setup mode: the piece palette and Clear board show on Moves, Moves above the move list, and nowhere else. After Clear board the left rail reads Position, not the dropped game's name.
+Setup mode: the piece palette and Clear board show on Moves, Moves above the move list, and nowhere else. After Clear board the left rail reads Position, not the dropped game's name, and its two sections say that no game is open.
