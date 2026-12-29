@@ -12,6 +12,7 @@ related:
   - "[[../INDEX|docs home]]"
   - "[[01-chess-sitemap|Chess sitemap]]"
   - "[[02-chess-review|Chess review]]"
+  - "[[03-play-coach-and-database|Play, a coach and the database]]"
 ---
 
 # Operations
@@ -22,5 +23,6 @@ Repo machinery — how kol-chess is built, checked, and shipped. Not subject con
 |---|---|
 | [[01-chess-sitemap\|Chess sitemap]] | Every screen, its address and its file, the old addresses, the keys. |
 | [[02-chess-review\|Chess review]] | His review of the chess rebuild and his walk of the live site, in his words with his pictures (2026-12-14). |
+| [[03-play-coach-and-database\|Play, a coach and the database]] | His notes of 2026-12-29: the opponent's name and strength, a coach, lessons, game review, new games. Logged, not built. |
 
 Build, CI and deploy have no page yet.

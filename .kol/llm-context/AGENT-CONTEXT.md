@@ -14,11 +14,11 @@ Current project state + operational reference. Updated at the end of each signif
 For chronological detail see `session-log/`. For load-bearing decisions see `ARCHITECTURE.md`. For decision history / alternatives considered see `../HISTORY.md`. For speculative future work see `../llm-plan/`.
 
 **Last updated:**
+- 2026-12-29: [The second round, built from kol-ds-ui: Settings on mobile is KOL's, Play's title, Home's labels, a press on the name in Analysis edits it, the new KOL packages](session-log/2026-12-29-second-round-settings-and-mobile.md). Open, logged only: the places bar too high and the title faded on his iPhone, both kol-shell's. His next wishes for chess, logged and not started: `docs/operations/03-play-coach-and-database.md`.
 - 2026-12-28: [Every piece set at chess.com's heights, and `[` and `]` open two filled rails on the Board; a saved piece set no longer blanks it](session-log/2026-12-28-board-pieces-and-rails.md). The left rail loads open, the right one shut.
 - 2026-12-28: [Chess has its own mark (a bishop), the SKÁK wordmark, a boot curtain and the full head for sharing, search and the home screen; `chess-identity` filed into kol-branding](session-log/2026-12-28-chess-mark-wordmark-front-door.md)
 - 2026-12-28: [General, the first page of Docs, counted from the archive; the queued ticket closed and returned; docs, receipts and this file in line with the moved app; the books and the model ruled to stay here](session-log/2026-12-28-general-docs-page-ticket-closed-docs-in-line.md)
 - 2026-12-28: the app from kol-ds-ui replaced the old one, live, with the chess parts as its own source (kol-ds-ui `plan-2026-12-27-next-chess-move-side-rail-folders.md` W1, W2, 6.4, 9.1; its session log `2026-12-28-chess-leaves-side-rail-old-showcase-retired.md`)
-- 2026-09-01 — [Mobile review round 2: eight items — presets lg/primary, sheet headline cut, insight cards off the 496px row floor, master portraits on the roster; three DS tickets filed AND shipped (drawer mirrored right, one close idiom, `.dash-lede`), one caught minting a duplicate class and re-shipped](session-log/2026-09-01-mobile-review-round-2-portraits.md)
 
 > The four KOL briefs in `docs/` (`DESIGN-SYSTEM-AUDIT.md`, `-2.0`, `-3.0`, `-4.0`) are history: all resolved, and the files they name are the old app's. A fault in a KOL package is fixed in kol-ds-ui, published, then bumped here. The chess parts are this repo's own since 2026-12-28 (`src/chess/`): their fault is fixed here.
 

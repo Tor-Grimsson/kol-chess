@@ -19,6 +19,7 @@ aliases:
 related:
   - "[[INDEX|Operations]]"
   - "[[01-chess-sitemap|Chess sitemap]]"
+  - "[[03-play-coach-and-database|Play, a coach and the database]]"
 ---
 
 # Chess review, 2026-12-14

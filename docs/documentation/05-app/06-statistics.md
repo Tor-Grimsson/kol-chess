@@ -3,7 +3,7 @@ title: Statistics
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-28
+updated: 2026-12-29
 description: The record in figures
 sources:
   - node_modules/@kolkrabbi/kol-shell/src/PhonePage.jsx
@@ -59,23 +59,23 @@ Nothing.
 
 The page is `PageDocked` (kol-shell); its cards are kol-dashboards', in the Dashboard family of kol-ds-ui's docs.
 
-The top runs in one order, at a desk and in a phone's Overview. Each block carries its name in `data-block`.
+The top runs in one order, at a desk and in the mobile Overview. Each block carries its name in `data-block`.
 
 | Block | `data-block` | Holds | Drawn with |
 |---|---|---|---|
 | Scope | `scope` | the time class counted, All at first | `StatsScope`: a row button and its list |
 | Rating | `rating` | the newest rating and how far it moved over the range | `StatTiles size="xl"` with `DeltaBadge` |
-| Range | `range` | 7D, 30D, 90D, 1Y, All | `ToggleGroup`; on a phone `PhoneChips` with the years behind a round button |
+| Range | `range` | 7D, 30D, 90D, 1Y, All | `ToggleGroup`; on mobile `PhoneChips` with the years behind a round button |
 | Line | `line` | the rating: a point a month, or a point a day when the games span 13 months or fewer | `LineChart` |
-| Figures | `figures` | highest rating, win rate, score | `StatTiles`; on a phone `PhoneFigures` |
+| Figures | `figures` | highest rating, win rate, score | `StatTiles`; on mobile `PhoneFigures` |
 | Colour | `side` | All, White, Black | `ToggleGroup variant="segmented"` |
 | Totals | `totals` | games, wins, draws, losses, each result with its mark and share | `StatTiles size="xl"` with `ChessResultMark` |
-| Highlights | `highlights` | highest rating, best win, best win streak | `Card` with `Item`; on a phone `PhoneCard` with `PhoneRow` |
+| Highlights | `highlights` | highest rating, best win, best win streak | `Card` with `Item`; on mobile `PhoneCard` with `PhoneRow` |
 | Average opponent rating | `opponents` | over all games, wins, draws and losses | the same |
 
 | Rule | Detail |
 |---|---|
-| Scope | a row per time class with games, most games first, its newest rating at the right, and All. An Overlay at a desk (`ModalDialog`), a Rail from the foot on a phone (`PhoneWindowRail`). The picked row stands inside the accent line; a press picks and closes |
+| Scope | a row per time class with games, most games first, its newest rating at the right, and All. An Overlay at a desk (`ModalDialog`), a Rail from the foot on mobile (`PhoneWindowRail`). The picked row stands inside the accent line; a press picks and closes |
 | All as the scope | the rating is that of the most played time class, and its name says which |
 | Range | the days count back from the archive's newest game, not from today. A year or dates picked in the calendar put the range out |
 | Change | from the last game before the range; over All, from the first game |
@@ -117,7 +117,7 @@ The rating is the only figure with a change beside it.
 
 None of its own. ⌘K finds games, players, openings and screens from here.
 
-## Phone
+## Mobile
 
 A list screen: the large title Statistics, the Scope, then tabs Overview, Results, Activity, Openings and Opponents, the places bar at the foot, Statistics under More.
 
@@ -130,7 +130,7 @@ A list screen: the large title Statistics, the Scope, then tabs Overview, Result
 
 The Scope and the range count on every tab.
 
-The phone draws no left rail and no desk filter menus.
+Mobile draws no left rail and no desk filter menus.
 
 ## States
 

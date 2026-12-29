@@ -115,8 +115,9 @@ export default function Home() {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="flex min-w-0 flex-col gap-6">
                 <CardSection>
-                  <div className="grid gap-6 md:grid-cols-[240px_repeat(3,minmax(0,1fr))]">
-                    <div className="flex flex-col gap-3">
+                  <div className="@container">
+                  <div className="grid grid-cols-3 gap-6 @2xl:grid-cols-[240px_repeat(3,minmax(0,1fr))]">
+                    <div className="col-span-3 flex flex-col gap-3 @2xl:col-span-1">
                       <Text as="h2" variant="title" ink="emphasis">Play</Text>
                       <ToggleGroup ariaLabel="Time control" options={CONTROLS.map((id) => ({ value: id, label: id }))} value={control} onChange={setControl} />
                       <Button variant="accent" size="md" className="w-full" onClick={() => go('play', { act: 'start', control })}>Start game</Button>
@@ -126,6 +127,7 @@ export default function Home() {
                     <Tile game={latest} label={latest ? `vs ${latest.opponent?.username}` : 'Reading the archive…'} verb="Review game" onClick={() => load(latest)} />
                     <Tile label={HOW_TOS[0].title} verb="Next lesson" onClick={() => go(HOW_TOS[0].at)} />
                     <Tile label={top?.title ?? 'Reading the archive…'} verb="See insight" onClick={() => go('docs/insights')} />
+                  </div>
                   </div>
                 </CardSection>
 

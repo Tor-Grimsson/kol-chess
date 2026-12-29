@@ -3,7 +3,7 @@ title: General
 type: reference
 status: active
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 description: The page of Docs on where the games come from and what the dataset holds
 sources:
   - src/docs/00-general.md
@@ -58,6 +58,6 @@ Every figure on the page was counted from the archive on 2026-12-28, not copied 
 
 The totals also stand in `getManifest()`. When the archive is refreshed the page's figures are counted again: [[../02-data-pipeline/INDEX|Data pipeline]].
 
-## Phone
+## Mobile
 
-As every page of Docs: [[08-the-bot|The bot]]. The title is one line on a phone, which is why it is two words.
+As every page of Docs: [[08-the-bot|The bot]]. The title is one line on mobile, which is why it is two words.

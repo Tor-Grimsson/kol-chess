@@ -3,7 +3,7 @@ title: Chess look
 type: reference
 status: active
 created: 2026-12-26
-updated: 2026-12-28
+updated: 2026-12-29
 description: How Chess looks
 tags:
   - project/kol-chess
@@ -57,13 +57,13 @@ Read off [[04-references|chess.com analysis]].
 | Move list | the engine row, the position's name, then numbered rows with a time bar on each | the same without the time bars, the second rows faint (`--chess-row-alt`); Play draws the list alone | `Switch` and `NotationPanel` |
 | Actions row | Game Review, New 3 min, Rematch | Resign and Takeback on Play; Board has none, Review is a cell | `Button variant="primary"` |
 | Transport | five buttons across | the same five on Board; Play has none | `Button iconOnly`, `variant="primary"` |
-| Foot | share and board tools at the left, flip at the right | Copy PGN, Open game, Find a game at the left; Flip board, Setup position and the gear at the right; Play has Flip board and the gear | `Button iconOnly` |
+| Foot | share and board tools at the left, flip at the right | New game, Copy PGN, Open game, Find a game at the left; Flip board, Setup position and the gear at the right; Play has Analysis at the left, Flip board and the gear at the right | `Button iconOnly` |
 
 The set is `ChessDeskSet`.
 
-## Phone
+## Mobile
 
-Under 768, from the phone pictures on [[04-references|References]] and the rules in `kol-ds-ui/docs/documentation/10-products/02-chassis/04-phone.md`.
+Under 768 and on a tablet held upright, from the phone pictures on [[04-references|References]] and the rules in `kol-ds-ui/docs/documentation/10-products/02-chassis/04-phone.md`.
 
 | Region | Rule | KOL part |
 |---|---|---|

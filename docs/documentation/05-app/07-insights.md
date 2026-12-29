@@ -3,7 +3,7 @@ title: Insights
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-28
+updated: 2026-12-29
 description: What the games say is weak
 sources:
   - node_modules/@kolkrabbi/kol-shell/src/PhonePage.jsx
@@ -46,7 +46,7 @@ The frame's own rules are on the Chassis page of kol-ds-ui's docs.
 | Left rail | the head (Chess, Docs), then one `NavGroup` root, Chess, holding General, The bot, Insights and Database, with its three pages under it, as branches. Insights is open and lists the page's chapters, the one in view lit; a press scrolls to it. The others are shut, and opening one goes to that page |
 | Top bar | Chess / Docs / the page. It ends where the right rail begins |
 | Page | the article page (`ReaderPage`), 760 wide: the title, the opening paragraph, the count and the reading time, the filter row, each finding with its kind and its table, the openings move by move, the moves that worked, the engine sample |
-| Right rail | the window's height: On this page and Play the bot in its head, then the page's headings (`DocsToc`), lit as the page scrolls. Under 1024 it is gone and Play the bot is in the top bar |
+| On this page | beside the text, with no line and no head: the page's headings (`DocsToc`), lit as the page scrolls. Under 1024 it is gone. Play the bot is at the right of the top bar |
 | Dock | none |
 
 ## Host
@@ -55,7 +55,7 @@ The page is a markdown file in `src/docs/`, drawn by `MarkdownBody`. What is com
 
 ## Parts
 
-`DocsArticle` (kol-shell), which draws `CatalogFrame`, `BrowserTopBar` and `ReaderPage variant="article"` as Folio's document page has them (Docs set, in kol-ds-ui's docs); `MarkdownBody` (kol-framework); `LeftRail`, `NavGroup`, `NavRow`, `DocsToc`, `Table` and `Badge` (kol-component).
+`DocsArticle` (kol-shell), which draws `CatalogFrame`, `BrowserTopBar` and `ReaderPage variant="docs"` as Folio's document page has them (Docs set, in kol-ds-ui's docs); `MarkdownBody variant="docs"` (kol-framework); `LeftRail`, `NavGroup`, `NavRow`, `DocsToc`, `Table` and `Badge` (kol-component).
 
 ### Filter row
 
@@ -69,9 +69,9 @@ The page is a markdown file in `src/docs/`, drawn by `MarkdownBody`. What is com
 
 None of its own. ⌘K finds games, players, openings and screens from here.
 
-## Phone
+## Mobile
 
-`DocsArticle` with `phone`: the large title, the lede, the reading time, the filter as pills (a round button for the years, a pill per time class), then the text in one column, the places bar at the foot, Docs under More. A button at the title's right opens the rail: every page of Docs, the open one lit, then the page's chapters. The phone draws no left rail, no breadcrumb and no Play the bot button.
+`DocsArticle` with `phone`: the large title, the lede, the reading time, the filter as pills (a round button for the years, a pill per time class), then the text in one column, the places bar at the foot, Docs under More. A button at the title's right opens the rail: every page of Docs, the open one lit, then the page's chapters. Mobile draws no left rail, no breadcrumb and no Play the bot button.
 
 ## States
 

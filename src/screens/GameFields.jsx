@@ -6,7 +6,7 @@ import { computeTotals } from '../stats/aggregate'
 export default function GameFields({ games }) {
   const totals = computeTotals(games)
   return (
-    <div className="shrink-0 px-[34px] pt-5 max-md:px-0 max-md:pt-0" data-game-fields>
+    <div className="shrink-0 px-[34px] pt-5 mobile:px-0 mobile:pt-0" data-game-fields>
       {games.length > 0 && (
         <div data-result-bar><ChessResultBar label="Total Games" {...totals} count={totals.games} labels={RESULT_LABEL} /></div>
       )}

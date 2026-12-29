@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ChessBoard, ChessDeskSet, ChessExploreRow, ChessMoveStrip, ChessPhoneSet, ChessPlayerBar, NotationPanel, resolveGameInput } from '../chess/index.js'
 import { Badge, Button, MenuDropdown, TabsRow, EditorShell, LabeledControl, LabeledControlSection, LeftRail, RailResize, Text } from '@kolkrabbi/kol-component'
 import { PhoneScreen, PhoneWindowRail } from '@kolkrabbi/kol-shell'
-import { SCREENS, useBoardSettings, useFrame, useOwnFoot } from './Frame.jsx'
+import { useBoardSettings, useFrame, useLiveGame, useOwnFoot } from './Frame.jsx'
 import { ANY, BANDS, ENGINE_ELOS, YEARS, usePlay } from '../play/PlayPage.jsx'
 import NewGame from '../play/NewGame.jsx'
 import NewGamePhone from '../play/NewGamePhone.jsx'
@@ -86,6 +86,7 @@ export default function Play() {
   useEffect(() => {
     if (state?.act === 'start') begin({ ...settings, controlId: findControl(state.control).id })
     if (state?.act === 'new') setTab('new')
+    if (state?.act === 'flip') setFlip((f) => !f)
   }, [state?.at]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -98,6 +99,7 @@ export default function Play() {
 
   const begin = (next) => { startGame(next); setTab('moves'); setForm(false) }
   useOwnFoot(phone && inGame)
+  useLiveGame(started && !over)
   const choose = (key) => { pickOpponent(key); setDialogOpen(false); setTab('new') }
   const taken = capturedFrom(inGame ? fen : INITIAL_FEN)
 
@@ -204,6 +206,7 @@ export default function Play() {
     <EditorShell docked left={left}>
         <ChessDeskSet settings={boardSettings} top={top} bottom={bottom} cells={CELLS} cell={tab} onCell={setTab}
           panel={panel}
+          actions={<Button iconOnly="grid" aria-label="Analysis" onClick={toBoard} />}
           actionsEnd={<Button iconOnly="refresh" aria-label="Flip board" onClick={() => setFlip((f) => !f)} />}
           foot={(
             <>

@@ -97,8 +97,11 @@ function Screen({ onGame }) {
   }
   const game = c.positionOnly ? null : c.selectedGame
   const name = game ? titleOf(game) : 'Position'
+  const rename = (text) => { if (text !== name) setPref('names', (names) => ({ ...names, [game.id]: text })) }
   const copyPgn = () => navigator.clipboard?.writeText(c.getPgnWithVariations())
+  const newGame = () => navigate(path('play'), { state: { act: 'new', at: Date.now() } })
   const fileRows = [
+    { label: 'New game', icon: 'plus', run: newGame },
     { label: 'Open game', icon: 'folder', run: () => setArchive(true) },
     { label: 'Paste game', icon: 'edit', run: () => setPaste(true) },
     { label: 'Copy PGN', icon: 'copy', run: copyPgn },
@@ -112,7 +115,7 @@ function Screen({ onGame }) {
   const q = find.trim().toLowerCase()
   const gameRow = (g) => ({ id: g.id, label: titleOf(g), hint: openingOf(g) || dateOf(g), icon: 'chess-pawn', run: () => load(g) })
   const found = finder && q ? games.filter((g) => titleOf(g).toLowerCase().includes(q) || String(openingOf(g) ?? '').toLowerCase().includes(q)).slice(0, 50).map(gameRow) : []
-  const pickable = useMemo(() => (game ? [game, ...games.filter((g) => g.id !== game.id)] : games).slice(0, picks).map((g) => ({ value: g.id, label: titleOf(g) })), [game, games, picks])
+  const pickable = useMemo(() => (game ? [game, ...games.filter((g) => g.id !== game.id)] : games).slice(0, picks).map((g) => ({ value: g.id, label: titleOf(g) })), [game, games, picks, prefs.names])
   const morePicks = ({ target: t }) => { if (picks < games.length && t.scrollHeight - t.scrollTop - t.clientHeight < t.clientHeight) setPicks(picks + PICKS) }
   const closeFinder = () => { setFinder(false); setFind('') }
   const sans = c.notationPairs.flatMap((p) => [p.white?.san, p.black?.san]).filter(Boolean)
@@ -134,11 +137,9 @@ function Screen({ onGame }) {
         shortcuts={{ minimize: '[' }}
         file={(
           <span ref={fileRef} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-            <ButtonSplit variant="ghost" menuLabel="File menu" aria-expanded={fileOpen}
-              onClick={() => setFileOpen((o) => !o)} onMenu={() => setFileOpen((o) => !o)}
-              className="min-w-0 shrink! [&>button]:px-[5px]! [&>button:first-child]:min-w-0 [&>button:first-child]:overflow-hidden">
-              <span className="truncate">{name}</span>
-            </ButtonSplit>
+            <ButtonSplit variant="ghost" menuLabel="File menu" menuOpen={fileOpen} onMenu={() => setFileOpen((o) => !o)}
+              onRename={game ? rename : undefined} renameValue={name}
+              className="min-w-0 shrink! [&>button]:px-[5px]!" />
           </span>
         )}
         place={game?.month}
@@ -304,6 +305,7 @@ function Screen({ onGame }) {
     return (
       <PhoneScreen data-b-region="board" scroll={false} under={strip} footLabels={false}
         bar={{ title: name, start: 'close', startLabel: 'Close', onStart: () => navigate(path('')), more: [[
+          { label: 'New game', icon: 'plus', run: newGame },
           { label: 'Find a game', icon: 'search', run: () => setRail('find') },
           { label: 'Copy PGN', icon: 'copy', run: copyPgn },
           { label: 'Board settings', icon: 'gear', run: () => openSettings() },
@@ -345,6 +347,7 @@ function Screen({ onGame }) {
           foot={transport}
           actions={(
             <>
+              <Button iconOnly="plus" aria-label="New game" onClick={newGame} />
               <Button iconOnly="copy" aria-label="Copy PGN" onClick={copyPgn} />
               <Button iconOnly="folder" aria-label="Open game" onClick={() => setArchive(true)} />
               <Button iconOnly="search" aria-label="Find a game" onClick={() => setFinder(true)} />

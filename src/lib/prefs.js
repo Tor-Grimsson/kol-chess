@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 const KEY = 'kol-chess-prefs'
-const DEFAULTS = { pieceSet: 'default', boardTheme: 'green-white', depth: 18, lines: 3, arrow: true, coordinates: 'inside', highlightLast: true, showLegal: true, year: 'any', band: 'any', engineElo: 1700, starred: [], gamesView: 'grid', reviews: {}, boardRails: { left: true, right: false } }
+const DEFAULTS = { pieceSet: 'default', boardTheme: 'green-white', depth: 18, lines: 3, arrow: true, coordinates: 'inside', highlightLast: true, showLegal: true, year: 'any', band: 'any', engineElo: 1700, starred: [], names: {}, gamesView: 'grid', reviews: {}, boardRails: { left: true, right: false } }
 
 const read = () => {
   try {
@@ -29,6 +29,8 @@ const subscribe = (l) => {
   listeners.add(l)
   return () => listeners.delete(l)
 }
+
+export const prefOf = (key) => state[key]
 
 export const usePrefs = () => useSyncExternalStore(subscribe, () => state)
 

@@ -3,7 +3,7 @@ title: Games
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-28
+updated: 2026-12-29
 description: Every game and every player
 sources:
   - node_modules/@kolkrabbi/kol-shell/src/PhonePage.jsx
@@ -80,7 +80,7 @@ Nothing.
 
 Types Games and Players. Filters By, Result, Colour, Time class, Opening and Month. Part of an opening's or an opponent's name is typed as a plain word. The rail's field is the only one on the page; a filter picked in it shows in the Filter menu and is cleared there. Orders Newest, Date, Opponent and Opening. A player opens their games. The model is `src/lib/search.js`.
 
-## Phone
+## Mobile
 
 A list screen: the large title Games with a round New game button at its right, the places bar at the foot, Games lit.
 
@@ -94,7 +94,7 @@ A list screen: the large title Games with a round New game button at its right, 
 | Cards | the default, 136 high: the board 112 at the left, the fields beside it, the star. Three stand clear of the places bar at 390 by 844; 20 more come as you scroll. Review is on the Board, under Engine |
 | Table | the list, up to 200 games: the final position with `vs` the opponent and the opening, the result, the date. Rows 60 high |
 
-A press opens the game on the [[03-board|Board]]. The phone draws no players list and no Game rail.
+A press opens the game on the [[03-board|Board]]. Mobile draws no players list and no Game rail.
 
 ## States
 

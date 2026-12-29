@@ -18,7 +18,7 @@ export default function GameRow({ game }) {
         <span className="shrink-0 tabular-nums">{`${RESULT_LABEL[game.playerResult] ?? game.playerResult}, ${moves} ${moves === 1 ? 'move' : 'moves'}, ${yearOf(game)}`}</span>
       </span>
       <Text ink="quiet" className="flex min-w-0 items-baseline justify-between gap-4">
-        <span className="max-w-[50%] shrink-0 truncate max-md:hidden">{firstMovesOf(pgn)}</span>
+        <span className="max-w-[50%] shrink-0 truncate mobile:hidden">{firstMovesOf(pgn)}</span>
         <span className="min-w-0 truncate">{openingOf(game)}</span>
       </Text>
     </span>

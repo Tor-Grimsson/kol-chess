@@ -3,7 +3,7 @@ title: Board
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-28
+updated: 2026-12-29
 description: One game on a board
 sources:
   - node_modules/@kolkrabbi/kol-shell/src/PhoneRail.jsx
@@ -36,7 +36,7 @@ One game on a board: replay it, look for better moves, review it.
 
 ## Address
 
-`/analysis`
+`/analysis`. A game against the bot stands on the Board too, at `/play`: [[04-play|Play]]. New game goes there, and Analysis there comes back.
 
 ## Regions
 
@@ -70,12 +70,14 @@ The cells' icons are `list-bullet`, `bolt-solid`, `star-solid` and `compass-soli
 | Info | section Game: the game picker (the first 200 games), Players (the two ratings), Result, Time control, Date, and Termination when the record has it |
 | Openings | section Opening, the opening strip |
 
-The foot is two rows: First, Step back, Play, Step forward and Last across the panel's width, then Copy PGN, Open game and Find a game at the left and Flip board, Setup position and the gear at the right.
+The foot is two rows: First, Step back, Play, Step forward and Last across the panel's width, then New game, Copy PGN, Open game and Find a game at the left and Flip board, Setup position and the gear at the right.
 
 ### Where each action is
 
 | Action | Place |
 |---|---|
+| Name a game | a press on the name in the left rail: type, Enter or leaving keeps it, Escape does not. It is kept in this browser and shows wherever the game's name does. The chevron alone opens the File menu |
+| New game | the panel's foot and the File menu; on mobile, More |
 | Play and step | the panel's foot |
 | Jump to a move | the move list |
 | Flip board | the panel's foot, the File menu and View |
@@ -94,7 +96,7 @@ Nothing. A game arrives through `lib/gameHandoff.js`.
 
 ## Parts
 
-`EditorShell`, `LeftRail`, `Rail` with `RailHeader` (the right rail), `TreeRow` and `ChessResultBar` (This opening), `Menu` (the File menu and the gear), `CommandOverlay` (the game finder), `TabsRow` (`cell`, then the underline row), `Switch`, `LabeledControlSection`, `LabeledControl`, `MenuDropdown`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `ChessBoard`, `NotationPanel`, `PiecePalette`, `GamePaste`, `ChessPanelRow` (the engine, the position's name, setup), `ChessExploreRow` and `GameArchiveOverlay` (Open game). `ChessDeskSet` lays the set out; the screen hands it the gear's groups (`settings`, from `useBoardSettings`). On a phone: `ChessPhoneSet`, `ChessPlayerBar`, `ChessExploreRow`, `GamePaste inline`, and kol-shell's `PhoneTopBar`, `PhoneRail`, `PhoneRailPage`, `PhoneRow` and `PhoneCatalog`. The app's own parts are on [[../06-parts/01-chess-system|Chess system]].
+`EditorShell`, `LeftRail`, `Rail` with `RailHeader` (the right rail), `TreeRow` and `ChessResultBar` (This opening), `Menu` (the File menu and the gear), `CommandOverlay` (the game finder), `TabsRow` (`cell`, then the underline row), `Switch`, `LabeledControlSection`, `LabeledControl`, `MenuDropdown`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `ChessBoard`, `NotationPanel`, `PiecePalette`, `GamePaste`, `ChessPanelRow` (the engine, the position's name, setup), `ChessExploreRow` and `GameArchiveOverlay` (Open game). `ChessDeskSet` lays the set out; the screen hands it the gear's groups (`settings`, from `useBoardSettings`). On mobile: `ChessPhoneSet`, `ChessPlayerBar`, `ChessExploreRow`, `GamePaste inline`, and kol-shell's `PhoneTopBar`, `PhoneRail`, `PhoneRailPage`, `PhoneRow` and `PhoneCatalog`. The app's own parts are on [[../06-parts/01-chess-system|Chess system]].
 
 ## Keys
 
@@ -104,13 +106,13 @@ Nothing. A game arrives through `lib/gameHandoff.js`.
 
 `G` opens the game finder over the games held. ⌘K finds games, players, openings and screens from here.
 
-## Phone
+## Mobile
 
-Under 768 the screen owns the phone, with no switcher, no left rail and no places bar.
+The screen owns the whole of mobile, with no switcher, no left rail and no places bar.
 
 | From the top | Holds |
 |---|---|
-| Title bar | close (to Home), the game's name, More: Find a game, Copy PGN, Board settings |
+| Title bar | close (to Home), the game's name, More: New game, Find a game, Copy PGN, Board settings |
 | Moves strip | the game's moves in one line, the open move underlined; a press jumps to it |
 | Player row | the player at the far side, with the clock where the game has one |
 | Board | edge to edge |
@@ -124,7 +126,7 @@ Under 768 the screen owns the phone, with no switcher, no left rail and no place
 | Paste game | a window with the text field and Load game |
 | Find a game | a window with Search over a table of games |
 
-No window is open until a press opens one. The phone has no Info or Openings tab, no Setup position and no play button. In a canvas under 700 wide at 768 and over, the desk set stays and its panel goes under the board.
+No window is open until a press opens one. Mobile has no Info or Openings tab, no Setup position and no play button. In a canvas under 700 wide at 768 and over, the desk set stays and its panel goes under the board.
 
 ## States
 

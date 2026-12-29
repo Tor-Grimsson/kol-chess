@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, ControlSlider, LabeledControl, MenuDropdown, ToggleGroup } from '@kolkrabbi/kol-component'
 import { ChessTimeGrid, TIME_CLASS_ICON } from '../chess/index.js'
-import { PhoneHero, PhonePress, PhoneRow, PhoneScreen, PhoneWindowRail, PhoneStack } from '@kolkrabbi/kol-shell'
+import { PhoneHero, PhonePage, PhonePress, PhoneRow, PhoneWindowRail, PhoneStack } from '@kolkrabbi/kol-shell'
 import { OPPONENTS } from './opponents.js'
 import { PRESETS, UNLIMITED, controlLabel, findControl } from './timeControls.js'
 import { ANY, BANDS, ENGINE_ELOS, OPP_BANDS, TIME_CLASSES, YEARS } from './PlayPage.jsx'
@@ -86,10 +86,10 @@ export default function NewGamePhone({ initial, onStart, onOpponent, tune, bookP
 
   if (onClose) return step ? windows : <PhoneWindowRail title="New game" onClose={onClose} flush>{form}</PhoneWindowRail>
   return (
-    <PhoneScreen nav bar={{ title: 'Play' }} data-b-region="play">
+    <PhonePage title="Play" bleed data-b-region="play">
       <PhoneHero icon="chess-pawn" />
       {form}
       {windows}
-    </PhoneScreen>
+    </PhonePage>
   )
 }

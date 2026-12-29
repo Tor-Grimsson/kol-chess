@@ -3,7 +3,7 @@ title: Database
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-28
+updated: 2026-12-29
 description: The games as a table you can question
 sources:
   - node_modules/@kolkrabbi/kol-shell/src/PhonePage.jsx
@@ -73,9 +73,9 @@ A peeked row that is a game shows it in the two lines of [[02-games|Games]] with
 
 Two windows: `Q` is the viewer's own search, ⌘K is the app's, with games and openings. Settings names `Q` under Database.
 
-## Phone
+## Mobile
 
-The phone reads the database and has no editor. A row names the table; a press opens the list: `games`, then the ready queries. The rows stand in a dense table, 46 high, whose first column holds its place while the rest scroll sideways. A press on a row with a game opens it on the [[03-board|Board]]. A how-to's Run lands here with its query read first. The places bar stays; Database is under More.
+Mobile reads the database and has no editor. A row names the table; a press opens the list: `games`, then the ready queries. The rows stand in a dense table, 46 high, whose first column holds its place while the rest scroll sideways. A press on a row with a game opens it on the [[03-board|Board]]. A how-to's Run lands here with its query read first. The places bar stays; Database is under More.
 
 ## States
 

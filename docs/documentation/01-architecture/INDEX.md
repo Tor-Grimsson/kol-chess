@@ -2,7 +2,7 @@
 title: Architecture
 type: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 description: The app's shape. Its folders, its addresses, the frame every screen stands in, and the switch between samples and the real engine, model, database and archive.
 aliases:
   - architecture
@@ -48,7 +48,7 @@ The addresses are listed in the [[../../operations/01-chess-sitemap|Chess sitema
 
 ## The frame
 
-`src/screens/Frame.jsx` stands round every screen in the Kolbox style: the switcher and its main menu, Cmd+K, the Settings window, the shortcuts, and the places bar on a phone. Home and Games draw their own rail (`src/screens/ChessHomeRail.jsx`) in the switcher's place. A screen reaches the frame through `useFrame`. `?embed=1` leaves the frame out.
+`src/screens/Frame.jsx` stands round every screen in the Kolbox style: the switcher and its main menu, Cmd+K, the Settings window, the shortcuts, and the places bar on mobile. Home and Games draw their own rail (`src/screens/ChessHomeRail.jsx`) in the switcher's place. A screen reaches the frame through `useFrame`. `?embed=1` leaves the frame out.
 
 ## Samples and live
 

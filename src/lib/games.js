@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadFullDataset, loadPgn } from '../data/sample-games.js'
 import { controlLabel } from '../play/timeControls.js'
+import { prefOf } from './prefs.js'
 
 export const ALL = 'all'
 export const NO_FILTER = { result: ALL, colour: ALL, timeClass: ALL, month: ALL, from: ALL, to: ALL, days: ALL, rated: false }
 
-export const titleOf = (game) => (game?.player ? `${game.player.username} vs ${game.opponent?.username}` : game?.id?.replace(/^opening:/, '') ?? 'Untitled')
+/** A game's name: the one he gave it, else its two players. */
+export const titleOf = (game) => prefOf('names')[game?.id] ?? (game?.player ? `${game.player.username} vs ${game.opponent?.username}` : game?.id?.replace(/^opening:/, '') ?? 'Untitled')
 
 export const openingOf = (game) => {
   const slug = game?.eco ? String(game.eco).split('/openings/')[1] : null

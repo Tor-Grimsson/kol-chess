@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CommandOverlay, ControlSlider, MenuDropdown, Menu, RailSwitcher, Switch, ToggleGroup, useMediaQuery } from '@kolkrabbi/kol-component'
-import { HubSettingsRail, PhoneNav, ScreenSettings, applyStyle, useColors, useStyle } from '@kolkrabbi/kol-shell'
+import { CommandOverlay, MenuDropdown, Menu, RailSwitcher, useMobile } from '@kolkrabbi/kol-component'
+import { HubSettingsRail, PhoneListRow, PhoneNav, PhoneWindowRail, applyStyle, useColors, useStyle } from '@kolkrabbi/kol-shell'
 import { useTheme } from '@kolkrabbi/kol-framework'
 import { BOARD_THEMES } from '../chess/index.js'
 import { DOCS, HOW_TOS } from '../docs/pages.js'
@@ -17,11 +17,15 @@ export const SCREENS = [
   { at: '', label: 'Home', icon: 'chess-pawn' },
   { at: 'games', label: 'Games', icon: 'board-solid' },
   { at: 'analysis', label: 'Board', icon: 'grid', keywords: 'analysis' },
-  { at: 'play', label: 'Play', icon: 'chess-rook' },
   { at: 'database', label: 'Database', icon: 'terminal' },
   { at: 'stats', label: 'Statistics', icon: 'stat-chart-a', keywords: 'stats' },
   { at: 'docs', label: 'Docs', icon: 'book-open' },
 ]
+
+/** A game against the bot stands on the Board: `/play` has no place of its own, it lights the Board's. */
+const placeOf = (screen) => (screen === 'play' ? 'analysis' : screen)
+/** The places in the mobile bar; the rest are under More. */
+const IN_BAR = 3
 
 const SHORTCUTS = [
   { section: 'Chess', items: [
@@ -98,6 +102,16 @@ export function useOwnFoot(on) {
   }, [on, set])
 }
 
+/** A game in play says so here, and a press on Board, which it stands on, leaves it running. */
+export function useLiveGame(on) {
+  const live = useFrame()?.live
+  useEffect(() => {
+    if (!on || !live) return undefined
+    live.current = true
+    return () => { live.current = false }
+  }, [on, live])
+}
+
 export function useScreenMenus(groups) {
   const frame = useFrame()
   if (frame) frame.menus.current = groups
@@ -124,8 +138,10 @@ export default function Frame({ base, style, homes = [''] }) {
   const [hidden, setHidden] = useState(false)
   const [menu, setMenu] = useState(false)
   const mark = useRef(null)
-  const narrow = useMediaQuery('(max-width: 767px)')
+  const narrow = useMobile()
   const [ownFoot, setOwnFoot] = useState(false)
+  const [more, setMore] = useState(false)
+  const live = useRef(false)
   const embedded = useEmbed()
 
   useEffect(() => {
@@ -158,16 +174,17 @@ export default function Frame({ base, style, homes = [''] }) {
     return () => window.removeEventListener('keydown', down)
   }, [])
 
+  const go = (to) => { if (to !== path('analysis') || !live.current) navigate(to) }
   const act = (at, what) => navigate(path(at), { state: { act: what, at: Date.now() } })
 
   const rows = useMemo(() => [
-    ...[...SCREENS, ...DOCS].map((s) => ({ id: s.at, label: s.label, icon: s.icon, keywords: s.keywords, group: 'Pages', run: () => navigate(path(s.at)) })),
-    { id: 'new', label: 'New game', icon: 'plus', group: 'Actions', run: () => act('play', 'new') },
-    { id: 'flip', label: 'Flip board', icon: 'refresh', group: 'Actions', run: () => act('analysis', 'flip') },
+    ...[...SCREENS, ...DOCS].map((s) => ({ id: s.at, label: s.label, icon: s.icon, keywords: s.keywords, group: 'Pages', run: () => go(path(s.at)) })),
+    { id: 'new', label: 'New game', icon: 'plus', keywords: 'play', group: 'Actions', run: () => act('play', 'new') },
+    { id: 'flip', label: 'Flip board', icon: 'refresh', group: 'Actions', run: () => act(rel === 'play' ? 'play' : 'analysis', 'flip') },
     { id: 'paste', label: 'Paste a game', icon: 'edit', group: 'Actions', run: () => act('analysis', 'paste') },
     { id: 'mode', label: theme.isDark ? 'Light mode' : 'Dark mode', icon: 'contrast', keywords: 'theme switch mode', group: 'Actions', run: theme.toggle },
     { id: 'keys', label: 'Keyboard shortcuts', icon: 'command', group: 'Actions', run: () => setKeys(true) },
-  ], [theme.isDark, base]) // eslint-disable-line react-hooks/exhaustive-deps
+  ], [theme.isDark, base, rel]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const q = query.trim().toLowerCase()
   const results = useMemo(() => {
@@ -185,10 +202,10 @@ export default function Frame({ base, style, homes = [''] }) {
   }, [q, rows, games]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => { setCommand(false); setQuery('') }
-  const frame = useMemo(() => ({ base, path, openSettings, openCommand: () => setCommand(true), menus, phone: narrow, setOwnFoot }), [base, narrow]) // eslint-disable-line react-hooks/exhaustive-deps
+  const frame = useMemo(() => ({ base, path, openSettings, openCommand: () => setCommand(true), menus, live, phone: narrow, setOwnFoot }), [base, narrow]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const screen = rel.split('/')[0]
-  const pick = (key, label, options) => ({ label, choice: { value: String(prefs[key]), options, onChange: (v) => setPref(key, v) }, render: () => <MenuDropdown fused={false} variant="primary" size="xs" ariaLabel={label} value={String(prefs[key])} onChange={(v) => setPref(key, v)} options={options} /> })
+  const pick = (key, label, options) => ({ label, render: () => <MenuDropdown fused={false} variant="primary" size="xs" ariaLabel={label} value={String(prefs[key])} onChange={(v) => setPref(key, v)} options={options} /> })
   const flag = (key, label) => ({ label, type: 'switch', on: prefs[key], onChange: (v) => setPref(key, v) })
   const sections = [
     { label: 'Board', screen: ['analysis', 'play'], rows: [
@@ -206,6 +223,7 @@ export default function Frame({ base, style, homes = [''] }) {
     { label: 'Database', screen: 'database', rows: [{ label: 'Search queries', value: 'Q' }] },
   ]
 
+  const everywhere = narrow && !['analysis', 'play', 'database'].includes(screen)
   const switcher = !home && !narrow && !hidden
 
   if (embedded) return <FrameContext.Provider value={frame}><Outlet /></FrameContext.Provider>
@@ -218,8 +236,8 @@ export default function Frame({ base, style, homes = [''] }) {
           <RailSwitcher ref={mark} markOpen={menu} onMark={() => setMenu((o) => !o)} markLabel="Main menu" markIcon="chess-knight"
             items={SCREENS.map((s) => ({ value: path(s.at), icon: s.icon, label: s.label }))}
             foot={[{ value: 'settings', icon: 'nav-settings', label: 'Settings' }]}
-            value={open ? 'settings' : path(screen)}
-            onSelect={(r) => (r.value === 'settings' ? openSettings() : navigate(r.value))} />
+            value={open ? 'settings' : path(placeOf(screen))}
+            onSelect={(r) => (r.value === 'settings' ? openSettings() : go(r.value))} />
         )}
         <Menu aria-label="Main menu" anchor={mark} open={menu && switcher} onClose={() => setMenu(false)} placement="right-start"
           onSelect={(r) => { setMenu(false); r.run?.() }}
@@ -233,8 +251,17 @@ export default function Frame({ base, style, homes = [''] }) {
           <Outlet />
         </div>
         {narrow && !ownFoot && (
-          <PhoneNav ariaLabel="Places" more="list" currentPath={pathname.replace(/\/$/, '') || path('')} onNavigate={(to) => navigate(to)}
-            items={[...SCREENS.map((s) => ({ path: path(s.at), label: s.label, icon: s.icon })), { id: 'settings', label: 'Settings', icon: 'nav-settings', onPress: () => openSettings() }]} />
+          <PhoneNav ariaLabel="Places" onNavigate={(to) => { setMore(false); go(to) }}
+            items={[
+              ...SCREENS.slice(0, IN_BAR).map((s) => ({ path: path(s.at), label: s.label, icon: s.icon, selected: !more && s.at === placeOf(screen) })),
+              { id: 'more', label: 'More', icon: 'more', selected: more || SCREENS.slice(IN_BAR).some((s) => s.at === screen), onPress: () => setMore((o) => !o) },
+            ]} />
+        )}
+        {narrow && !ownFoot && more && (
+          <PhoneWindowRail title="More" onClose={() => setMore(false)} flush>
+            {SCREENS.slice(IN_BAR).map((s) => <PhoneListRow key={s.at} icon={s.icon} label={s.label} lit={s.at === screen} onClick={() => { setMore(false); go(path(s.at)) }} />)}
+            <PhoneListRow icon="nav-settings" label="Settings" onClick={() => { setMore(false); openSettings() }} />
+          </PhoneWindowRail>
         )}
         <CommandOverlay
           open={command}
@@ -247,30 +274,19 @@ export default function Frame({ base, style, homes = [''] }) {
           placeholder="Go to, search games and openings…"
           selectLabel="Open"
         />
-        {narrow && open && (
-          <ScreenSettings account={false} onClose={closeSettings}
-            sections={[
-              ['Display', [['Mode', <ToggleGroup key="mode" ariaLabel="Mode" options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} value={theme.isDark ? 'dark' : 'light'} onChange={(v) => { if ((v === 'dark') !== theme.isDark) theme.toggle() }} />]]],
-              ...sections.filter((s) => !s.screen || [].concat(s.screen).includes(screen) || !['analysis', 'play', 'database'].includes(screen)).filter((s) => s.label !== 'Database').map((s) => [s.label, s.rows.map((r) => r.choice ? { label: r.label, choice: r.choice } : [r.label,
-                r.render ? r.render()
-                  : r.type === 'switch' ? <Switch key={r.label} size="touch" checked={r.on} onChange={r.onChange} aria-label={r.label} />
-                    : r.type === 'slider' ? <span key={r.label} className="w-40"><ControlSlider min={r.min} max={r.max} step={r.step} value={r.value} onChange={r.onChange} /></span>
-                      : r.value])]),
-            ]} />
-        )}
-        {!narrow && <HubSettingsRail
+        <HubSettingsRail
           frame="window"
           open={open}
           onOpen={() => openSettings()}
           onClose={closeSettings}
           tab={tab}
           onTabChange={setTab}
-          sections={sections}
+          sections={everywhere ? sections.map((s) => (s.label === 'Database' ? s : { ...s, screen: undefined })) : sections}
           screen={screen}
           display={style ? { style: false, colors: false } : {}}
           shortcuts={SHORTCUTS}
           app={{ name: 'About', about: ABOUT, links: ABOUT_LINKS }}
-        />}
+        />
         <CommandOverlay open={keys} mode="shortcuts" shortcuts={SHORTCUTS} currentPath={pathname} onClose={() => setKeys(false)} />
       </div>
     </FrameContext.Provider>

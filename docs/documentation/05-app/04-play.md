@@ -3,7 +3,7 @@ title: Play
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-28
+updated: 2026-12-29
 description: A game against a human-like engine
 sources:
   - src/play/NewGamePhone.jsx
@@ -36,7 +36,7 @@ A game against an engine that plays like a person of a chosen strength and time.
 
 ## Address
 
-`/play`
+`/play`. It has no place of its own in the switcher or the mobile bar: it lights Board. New game opens it from the [[03-board|Board]], Home, Games and ⌘K, and the address opens it by itself.
 
 ## Regions
 
@@ -44,7 +44,7 @@ The frame's own rules are on the Chassis page of kol-ds-ui's docs.
 
 | Region | Here it holds |
 |---|---|
-| Switcher | Play lit |
+| Switcher | Board lit. A press on it goes to the replay board, except while a game is in play, which it leaves running |
 | Left rail | shut at first; it holds the opponent's name and the time control, and no opponents |
 | Canvas | one set, centred, the same one [[03-board\|Board]] draws: the board, a player bar over and under it (the opponent on top until flipped), and the set's panel beside it from the top bar's top to the bottom bar's bottom |
 | Player bars | a square picture as tall as the clock, on the clock's ground, the player's name and taken pieces, a status badge during a game, then the clock at the board's right edge |
@@ -69,7 +69,7 @@ The cells' icons are `plus-circle-solid`, `list-bullet` and `info-solid`. The un
 | New game | You play (White, Black or Random), the time controls under Bullet, Blitz, Rapid and Classical, three across with Unlimited last, then Start game; the dropdowns, the time controls and Start game are one size (`md`); it opens on the game last started |
 | More | shut at first: Sharpness and Engine strength, and against yourself also Era, Rating band, Against opponents rated and Time class |
 
-The foot is two rows: Resign and Takeback across the panel's width, then Flip board and the gear at the right.
+The foot is two rows: Resign and Takeback across the panel's width, then Analysis at the left, which hands the game so far to the Board, and Flip board and the gear at the right.
 
 ## Host
 
@@ -77,7 +77,7 @@ Nothing.
 
 ## Parts
 
-`EditorShell`, `LeftRail`, `TabsRow` (`cell`), `Menu` (the gear), `LabeledControlSection`, `LabeledControl`, `RailAct`, `Input`, `TreeRow` (an opponent), `Button` (a time control), `MenuDropdown`, `ControlSlider`, `Badge`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `NotationPanel` and `ChessBoard`. `ChessDeskSet` lays the set out. On a phone: `ChessPhoneSet`, and kol-shell's `PhonePage`, `PhoneTopBar`, `PhoneRail`, `PhoneRailPage` and `PhoneRow`, laid out by `src/play/NewGamePhone.jsx`.
+`EditorShell`, `LeftRail`, `TabsRow` (`cell`), `Menu` (the gear), `LabeledControlSection`, `LabeledControl`, `RailAct`, `Input`, `TreeRow` (an opponent), `Button` (a time control), `MenuDropdown`, `ControlSlider`, `Badge`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `NotationPanel` and `ChessBoard`. `ChessDeskSet` lays the set out. On mobile: `ChessPhoneSet`, and kol-shell's `PhonePage`, `PhoneTopBar`, `PhoneRail`, `PhoneRailPage` and `PhoneRow`, laid out by `src/play/NewGamePhone.jsx`.
 
 ## Keys
 
@@ -87,9 +87,9 @@ Nothing.
 
 None of its own. ⌘K finds games, players, openings and screens from here.
 
-## Phone
+## Mobile
 
-Before a game: the title Play, the pawn, then presses in one column, the places bar at the foot.
+Before a game: the large title Play at the left, the pawn, then presses in one column, the places bar at the foot, Board lit. A press on Board goes to the Board.
 
 | Press | Does |
 |---|---|

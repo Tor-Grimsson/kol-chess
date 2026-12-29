@@ -3,7 +3,7 @@ title: Chess sitemap
 type: reference
 status: active
 created: 2026-12-14
-updated: 2026-12-28
+updated: 2026-12-29
 audience: internal
 description: What lives where in the chess app
 sources:
@@ -33,7 +33,7 @@ Every screen, its address and its file. What each region of a screen holds is on
 | Home | `/` | `src/screens/Home.jsx` | [[../documentation/05-app/01-chess-home\|Chess home]] |
 | Games | `/games` | `src/screens/Games.jsx` | [[../documentation/05-app/02-games\|Games]] |
 | Board | `/analysis` | `src/screens/Analysis.jsx` | [[../documentation/05-app/03-board\|Board]] |
-| Play | `/play` | `src/screens/Play.jsx` | [[../documentation/05-app/04-play\|Play]] |
+| Play, on the Board's place | `/play` | `src/screens/Play.jsx` | [[../documentation/05-app/04-play\|Play]] |
 | Database | `/database` | `src/database/DatabaseHome.jsx` | [[../documentation/05-app/05-database\|Database]] |
 | Statistics | `/stats` | `src/screens/Stats.jsx` | [[../documentation/05-app/06-statistics\|Statistics]] |
 | General | `/docs/general`, and `/docs` | `src/screens/Docs.jsx` | [[../documentation/05-app/09-general\|General]] |
@@ -55,7 +55,7 @@ Every screen, its address and its file. What each region of a screen holds is on
 
 ## Settings
 
-The window opens with Cmd+, on every screen, from the switcher's foot, from the main menu and from Home's rail. It holds what the whole app shares: the mode, the board, the engine's depth and lines. A screen's own controls stay on the screen. On a phone it is a screen of its own.
+The window opens with Cmd+, on every screen, from the switcher's foot, from the main menu and from Home's rail. It holds what the whole app shares: the mode, the style, the colours, the board, the engine's depth and lines. A screen's own controls stay on the screen. On mobile it is a page in the rail.
 
 ## Keys
 
