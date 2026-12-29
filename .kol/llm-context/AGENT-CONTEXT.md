@@ -79,7 +79,7 @@ The fonts are in `public/fonts/`, exactly what kol-theme asks for: `inter/`, `sp
 
 | file | role | hot edit points |
 |---|---|---|
-| `index.html` | the head (description, canonical, share and home-screen tags) and the boot curtain | the description is also in `public/manifest.webmanifest` |
+| `index.html` | the head (description, canonical, share and home-screen tags) and the boot curtain | the description is also in `headApp` in `vite.config.js`, which writes the manifest and the home-screen tags |
 | `src/main.jsx` | the addresses, the old ones that redirect, and `BootDone`, which removes the curtain | routes; a new screen gets a row in `public/sitemap.xml` |
 | `src/screens/Frame.jsx` | the frame: switcher, main menu, Cmd+K, the Settings window, the places bar on a phone | `SCREENS`, `SHORTCUTS`, the settings sections |
 | `src/screens/` | a file per screen, Home's rail, `GameRow.jsx` (a game as a row, a card, a small board), the filters | card and row anatomy |

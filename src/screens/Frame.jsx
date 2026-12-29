@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CommandOverlay, MenuDropdown, Menu, RailSwitcher, useMobile } from '@kolkrabbi/kol-component'
-import { HubSettingsRail, PhoneListRow, PhoneNav, PhoneWindowRail, applyStyle, useColors, useStyle } from '@kolkrabbi/kol-shell'
+import { HubSettingsRail, PhoneNav, applyStyle, useColors, useStyle } from '@kolkrabbi/kol-shell'
 import { useTheme } from '@kolkrabbi/kol-framework'
 import { BOARD_THEMES } from '../chess/index.js'
 import { DOCS, HOW_TOS } from '../docs/pages.js'
@@ -15,7 +15,7 @@ import useEmbed from '../useEmbed.js'
 
 export const SCREENS = [
   { at: '', label: 'Home', icon: 'chess-pawn' },
-  { at: 'games', label: 'Games', icon: 'board-solid' },
+  { at: 'games', label: 'Games', icon: 'board' },
   { at: 'analysis', label: 'Board', icon: 'grid', keywords: 'analysis' },
   { at: 'database', label: 'Database', icon: 'terminal' },
   { at: 'stats', label: 'Statistics', icon: 'stat-chart-a', keywords: 'stats' },
@@ -24,9 +24,6 @@ export const SCREENS = [
 
 /** A game against the bot stands on the Board: `/play` has no place of its own, it lights the Board's. */
 const placeOf = (screen) => (screen === 'play' ? 'analysis' : screen)
-/** The places in the mobile bar; the rest are under More. */
-const IN_BAR = 3
-
 const SHORTCUTS = [
   { section: 'Chess', items: [
     { label: 'Command', combo: '⌘K' },
@@ -140,7 +137,6 @@ export default function Frame({ base, style, homes = [''] }) {
   const mark = useRef(null)
   const narrow = useMobile()
   const [ownFoot, setOwnFoot] = useState(false)
-  const [more, setMore] = useState(false)
   const live = useRef(false)
   const embedded = useEmbed()
 
@@ -251,17 +247,9 @@ export default function Frame({ base, style, homes = [''] }) {
           <Outlet />
         </div>
         {narrow && !ownFoot && (
-          <PhoneNav ariaLabel="Places" onNavigate={(to) => { setMore(false); go(to) }}
-            items={[
-              ...SCREENS.slice(0, IN_BAR).map((s) => ({ path: path(s.at), label: s.label, icon: s.icon, selected: !more && s.at === placeOf(screen) })),
-              { id: 'more', label: 'More', icon: 'more', selected: more || SCREENS.slice(IN_BAR).some((s) => s.at === screen), onPress: () => setMore((o) => !o) },
-            ]} />
-        )}
-        {narrow && !ownFoot && more && (
-          <PhoneWindowRail title="More" onClose={() => setMore(false)} flush>
-            {SCREENS.slice(IN_BAR).map((s) => <PhoneListRow key={s.at} icon={s.icon} label={s.label} lit={s.at === screen} onClick={() => { setMore(false); go(path(s.at)) }} />)}
-            <PhoneListRow icon="nav-settings" label="Settings" onClick={() => { setMore(false); openSettings() }} />
-          </PhoneWindowRail>
+          <PhoneNav ariaLabel="Places" onNavigate={go}
+            items={[...SCREENS.map((s) => ({ path: path(s.at), label: s.label, icon: s.icon, selected: s.at === placeOf(screen) })),
+              { id: 'settings', label: 'Settings', icon: 'nav-settings', onPress: () => openSettings() }]} />
         )}
         <CommandOverlay
           open={command}

@@ -4,6 +4,7 @@ import { PageDocked, PhonePage } from '@kolkrabbi/kol-shell'
 import { HEAD_TILES, STAT_SECTIONS, StatsDashboard, StatsOverview, StatsPhone, statsSpan } from '../stats/StatsPage.jsx'
 import { computeOverview, computeScopes, computeStats } from '../stats/aggregate'
 import { ALL, NO_FILTER, filterGames, useGames } from '../lib/games.js'
+import StatsScope from '../stats/StatsScope.jsx'
 import FilterRow from './FilterRow.jsx'
 import { useFrame } from './Frame.jsx'
 
@@ -41,7 +42,7 @@ export default function Stats() {
     <>
       {error && <Text as="p" variant="help" ink="body">{error}</Text>}
       {!error && !games && <Text as="p" variant="help" ink="body">Loading the full archive…</Text>}
-      {overview && <StatsOverview o={overview} scopes={scopes} filter={filter} onChange={setFilter} note={stats ? null : 'No games match.'} />}
+      {overview && <StatsOverview o={overview} filter={filter} onChange={setFilter} note={stats ? null : 'No games match.'} />}
       {stats && (
         <StatsDashboard stats={stats} games={filtered} metric={metric} onMetric={setMetric}
           onMonth={(month) => setFilter((f) => ({ ...f, days: ALL, from: month, to: month }))} />
@@ -62,7 +63,12 @@ export default function Stats() {
   return (
     <EditorShell docked left={left}>
       <PageDocked title="Statistics" data-b-region="stats"
-        actions={<FilterRow facets={false} games={games} filter={filter} onChange={setFilter} exportAs="statistics.pgn" />}>
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {scopes.length > 0 && <StatsScope scopes={scopes} value={filter.timeClass} onChange={(timeClass) => setFilter({ ...filter, timeClass })} />}
+            <FilterRow facets={false} games={games} filter={filter} onChange={setFilter} exportAs="statistics.pgn" />
+          </div>
+        }>
         {page}
       </PageDocked>
     </EditorShell>

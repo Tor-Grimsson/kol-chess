@@ -186,18 +186,16 @@ const RatingLine = ({ line, height }) => {
 }
 
 /**
- * StatsOverview: the top of Statistics at a desk, in the order of his phone pictures: the scope, the rating with its
+ * StatsOverview: the top of Statistics at a desk, in the order of his phone pictures: the rating with its
  * change, the ranges, the line, three figures, the colour, the totals, then two lists.
  *
  * @param {Object}    o         `computeOverview`'s figures
- * @param {Array}     scopes    `computeScopes`' time classes
  * @param {Object}    filter    `NO_FILTER`'s shape
  * @param {Function}  onChange  `(filter) => void`
  * @param {string}    [note]    what to say in place of the figures when no game is left
  */
-export const StatsOverview = ({ o, scopes, filter, onChange, note }) => (
+export const StatsOverview = ({ o, filter, onChange, note }) => (
   <div className="flex flex-col gap-6 pb-(--kol-gap-wall-grid)" data-stats-overview>
-    <StatsScope scopes={scopes} value={filter.timeClass} onChange={(timeClass) => onChange({ ...filter, timeClass })} />
     <div id="stat-rating" className="flex flex-wrap items-end justify-between gap-4">
       <div data-block="rating"><StatTiles size="xl" columns="grid-cols-1" items={ratingTile(o)} /></div>
       <div data-block="range">

@@ -63,7 +63,7 @@ The top runs in one order, at a desk and in the mobile Overview. Each block carr
 
 | Block | `data-block` | Holds | Drawn with |
 |---|---|---|---|
-| Scope | `scope` | the time class counted, All at first | `StatsScope`: a row button and its list |
+| Scope | `scope` | the time class counted, All at first | `StatsScope`: at a desk a `MenuDropdown` in the filter row, beside Filter and the date range; on mobile a row button and its list |
 | Rating | `rating` | the newest rating and how far it moved over the range | `StatTiles size="xl"` with `DeltaBadge` |
 | Range | `range` | 7D, 30D, 90D, 1Y, All | `ToggleGroup`; on mobile `PhoneChips` with the years behind a round button |
 | Line | `line` | the rating: a point a month, or a point a day when the games span 13 months or fewer | `LineChart` |
@@ -75,7 +75,7 @@ The top runs in one order, at a desk and in the mobile Overview. Each block carr
 
 | Rule | Detail |
 |---|---|
-| Scope | a row per time class with games, most games first, its newest rating at the right, and All. An Overlay at a desk (`ModalDialog`), a Rail from the foot on mobile (`PhoneWindowRail`). The picked row stands inside the accent line; a press picks and closes |
+| Scope | a row per time class with games, most games first, and All. At a desk a dropdown, the picked row ticked; on mobile a Rail from the foot (`PhoneWindowRail`), each class with its newest rating at the right, the picked row inside the accent line. A press picks and closes |
 | All as the scope | the rating is that of the most played time class, and its name says which |
 | Range | the days count back from the archive's newest game, not from today. A year or dates picked in the calendar put the range out |
 | Change | from the last game before the range; over All, from the first game |
@@ -107,7 +107,7 @@ The rating is the only figure with a change beside it.
 
 ### Filter row
 
-`FilterRow`, the one [[07-insights|Insights]] has, with `facets={false}`: Filter (Rated only), the date range, and a more menu with Reset filters and Export. The time class is the Scope's and the colour the Colour group's.
+`FilterRow`, the one [[07-insights|Insights]] has, with `facets={false}`, after the Scope's dropdown: Filter (Rated only), the date range, and a more menu with Reset filters and Export. The time class is the Scope's and the colour the Colour group's.
 
 ## Keys
 

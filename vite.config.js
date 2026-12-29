@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { devFavicon } from '@kolkrabbi/kol-framework/vite'
+import { devFavicon, headApp } from '@kolkrabbi/kol-framework/vite'
 
 // Every KOL package ships raw source (JSX and import.meta.glob), so none of them is prebundled: a prebundled
 // importer of kol-icons can carry a broken copy of the icon loader. A new KOL package joins this list.
@@ -19,7 +19,7 @@ const KOL = [
 ]
 
 export default defineConfig({
-  plugins: [devFavicon({ label: 'Ch' }), react(), tailwindcss()],
+  plugins: [headApp({ name: 'Chess', icon: '/touch-icons', manifest: { description: 'Chess in the browser. An engine, 27,200 games and a trained opponent.' } }), devFavicon({ label: 'Ch' }), react(), tailwindcss()],
   base: '/',
   server: { port: 5219, host: true },
   build: { outDir: 'dist', emptyOutDir: true },

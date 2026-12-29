@@ -116,7 +116,7 @@ export function ChessGameCell({ fen, title, sub }) {
  */
 export function ChessRatingTile({ icon, value, label, onClick }) {
   return (
-    <button type="button" onClick={onClick} data-rating-tile className={`flex h-[100px] w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-(--kol-phone-ctl-radius) bg-(--kol-ui-field) outline-none active:opacity-70 ${SANS}`}>
+    <button type="button" onClick={onClick} data-rating-tile className={`flex h-[100px] w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-[var(--kol-radius-8)] bg-(--kol-ui-field) outline-none active:opacity-70 ${SANS}`}>
       <IconLoader name={icon} variant="solid" size={24} className="text-surface-on-primary" />
       <span className={`${LINE_1} ${W2} text-surface-on-primary tabular-nums`}>{value}</span>
       <span className={`${LINE_2} ${W1} text-oq-64 capitalize`}>{label}</span>
