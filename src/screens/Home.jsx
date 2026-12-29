@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BrowserTopBar, CatalogFrame, PhoneListRow, PhonePage, PhonePress, PhoneSection, PhoneStrip } from '@kolkrabbi/kol-shell'
+import { BrowserTopBar, CatalogFrame, HomeSections, PhoneListRow, PhonePage, PhoneSection, PhoneStrip } from '@kolkrabbi/kol-shell'
 import { ChessGameCard, ChessRatingTile, TIME_CLASS_ICON } from '../chess/index.js'
 import { Avatar, Badge, Button, ButtonBase, CardSection, Divider, MobileSectionHeader, Table, Text, ToggleGroup } from '@kolkrabbi/kol-component'
 import { getManifest } from '../data/sample-games.js'
@@ -70,8 +70,11 @@ export default function Home() {
 
   if (frame.phone) {
     return (
-      <PhonePage title="Home" bleed end={<Avatar initial={initialsOf(PLAYER)} size="md" data-type-free />}
-        action={<PhonePress tone="accent" onClick={() => go('play', { act: 'new' })} data-home-play>Play</PhonePress>}>
+      <PhonePage title="Home" bleed end={<Avatar initial={initialsOf(PLAYER)} size="md" data-type-free />}>
+        <HomeSections phone sections={[{ title: 'Start', presses: [
+          { label: 'New game', icon: 'plus', onClick: () => go('play', { act: 'new' }) },
+          { label: 'Paste game', icon: 'edit', onClick: () => go('analysis', { act: 'paste' }) },
+        ] }]} />
         <PhoneSection title="Your games" count={games ? all.length.toLocaleString('en') : undefined} more="View all" onMore={() => go('games')}>
           <PhoneStrip>
             {recent.map((g) => <PhoneGame key={g.id} game={g} pieceSet={pieceSet} boardTheme={boardTheme} onClick={() => load(g)} />)}
