@@ -127,7 +127,7 @@ const SPAN = {
 
 const Split = ({ segments }) => (
   <>
-    <ProportionBar className="gap-0! overflow-hidden rounded-full" segments={segments} />
+    <ProportionBar joined segments={segments} />
     <Legend variant="dots" className="kol-dash-text pt-3" items={segments.map((s) => ({ ...s, value: s.value.toLocaleString() }))} />
   </>
 )

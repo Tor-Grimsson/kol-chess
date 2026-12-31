@@ -40,7 +40,6 @@ any design decision stay the **user's call**.
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
-| 🟠 | [SignInWithTheOneAccount](inbox/SignInWithTheOneAccount.md) | **kol-vdr**: a real account in place of the constant `PLAYER`, on the fxr account, with its own small D1 by `kol-vdr-api`'s pattern | 2026-12-31 | 🟠 `addressed` 2026-12-31: built and the server live; closes on a sign-in with a real account |
 
 ## Closed
 
@@ -59,6 +58,7 @@ that does. The **Remainder** is this repo's to do; the state is theirs to report
 
 | | Receipt | Destination | Last known | Remainder here |
 |---|---|---|---|---|
+| 🔵 | [LeftRailFileNameOverlapsCollapse](outbox/LeftRailFileNameOverlapsCollapse.md) | **kol-ds-ui**: `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed`, synced 2026-12-31 | none until it ships |
 | 🔵 | [ChassisGapsFromChess](outbox/ChassisGapsFromChess.md) | **kol-ds-ui**: `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed`, synced 2026-12-31 | none until it ships |
 | 🔵 | [chess-identity](outbox/chess-identity.md) | **kol-branding** — `~/dev/projects/kol-branding/lobby/INDEX.md` | 🔵 `filed` · synced 2026-12-28 | none until it ships |
 | 🟢 | [ShellDrawerOnRight](outbox/ShellDrawerOnRight.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` · synced 2026-09-01 — kol-shell 0.34.0 + kol-theme 0.120.0 (drawer mirrored right, travel rule retired, scrim a button) | none: the screen this check was for left with the old app on 2026-12-28 (`_local/retired/001-old-app/`) |
@@ -76,6 +76,7 @@ that does. The **Remainder** is this repo's to do; the state is theirs to report
 
 ## History
 
+- **2026-12-31**: Filed `LeftRailFileNameOverlapsCollapse` into **kol-ds-ui** (🔵): a long file name runs under the rail's collapse button
 - **2026-12-31**: Filed `ChassisGapsFromChess` into **kol-ds-ui** (🔵): 18 pieces of chassis code written by hand here for want of a KOL part
 - **2026-12-31** — 🔵 **`SignInWithTheOneAccount` filed from kol-vdr**: sign in with the one account, and a small database, as kol-vdr does
 - **2026-12-31** — 🔵 **`KolNames1231-chess` filed from kol-ds-ui**: the new names of four parts and three icons
@@ -93,3 +94,4 @@ that does. The **Remainder** is this repo's to do; the state is theirs to report
 - **2026-12-28**: 🟢 `DocsPageScrapingAndDataset` closed: General is the first page of Docs, `src/docs/00-general.md`, its figures counted from the archive. Receipt returned to **kol-ds-ui** with one line owed there (the Users row of its Docs overview).
 - **2026-12-28**: receipts brought in line. The five phone re-checks that rode "the next deploy" were of the old app's screens, which left on 2026-12-28 (`_local/retired/001-old-app/`): remainder none on the user's word ("everything else pending"). `ChessBoardInputAndVariantSeam` synced to closed (kol-chess 0.10.0), `lobby-watch-exit-when-idle` to retired in dotfiles, `ShellDrawerSideCorrection` given its row.
 | 2026-12-31 | **`KolNames1231-chess` closed** → **kol-component@0.492.0**. EditorShell is ChassisEditor in Analysis, Play and Stats and in the two docs pages; the packages are kol-component 0.492.0, kol-shell 0.198.0, kol-icons 0.91.0, kol-framework 0.99.0. No other old or removed name was in use. Every screen opened in Chrome with 0 page errors. |
+| 2026-12-31 | **`SignInWithTheOneAccount` closed** → **kol-chess-api@2026-12-31**. Chess signs in with the fxr account. A Worker, kol-chess-api at chess-api.kolkrabbi.io, passes sign-in, sign-out and /api/me to kol-fxr-api over a service binding and keeps the settings in its own D1, kol-chess, one row for each account. The app reads the browser first: it calls the server on open, at sign-in and when the page hides after a change. The user signed in with a real account on 2026-12-31 and the live database holds that account's row. |

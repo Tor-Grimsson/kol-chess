@@ -6,11 +6,11 @@ import { useFrame } from './Frame.jsx'
 /** The top bar of Home and Games: Back, Forward, the path, New game and Paste game. */
 export default function HomeTopBar({ crumbs }) {
   const navigate = useNavigate()
-  const { path } = useFrame()
+  const { path, nav } = useFrame()
   const go = (at, act) => navigate(path(at), { state: { act, at: Date.now() } })
   return (
     <BrowserTopBar
-      nav={{ back: window.history.state?.idx > 0 ? () => navigate(-1) : undefined, forward: () => navigate(1) }}
+      nav={nav}
       crumbs={crumbs}
       actions={(
         <>

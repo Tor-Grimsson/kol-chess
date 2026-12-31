@@ -31,3 +31,10 @@ Accounts of its own: a second password for the same person.
 ## 🟠 Addressed: 2026-12-31
 
 The Worker `kol-chess-api` and D1 `kol-chess` are live, and `src/lib/account.js` and `cloud.js` are in the app. Three browsers came level through the Worker's code on a stand-in account. Left for the close: a sign-in with a real fxr account.
+
+## ✅ RESOLUTION — 2026-12-31 · kol-chess-api@2026-12-31
+
+Chess signs in with the fxr account. A Worker, kol-chess-api at chess-api.kolkrabbi.io, passes sign-in, sign-out and /api/me to kol-fxr-api over a service binding and keeps the settings in its own D1, kol-chess, one row for each account. The app reads the browser first: it calls the server on open, at sign-in and when the page hides after a change. The user signed in with a real account on 2026-12-31 and the live database holds that account's row.
+
+**Remainder here:** none — kol-vdr none.
+

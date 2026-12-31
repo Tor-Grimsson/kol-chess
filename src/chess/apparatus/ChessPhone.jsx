@@ -1,14 +1,11 @@
 import { IconLoader } from '@kolkrabbi/kol-icons'
+import { PHONE_TYPE } from '@kolkrabbi/kol-shell'
 import ChessBoard from './ChessBoard.jsx'
 import ChessGameCardFull from './ChessGameCardFull.jsx'
 
 /* taxonomy-ok: organism, chess's own parts for a phone: the moves strip, the time tiles, a game's card, a rating's tile */
 
-const SANS = 'font-[family-name:var(--kol-font-family-sans)]'
-const LINE_1 = 'text-(length:--kol-phone-text-1) leading-(--kol-phone-text-1-lh)'
-const LINE_2 = 'text-(length:--kol-phone-text-2) leading-(--kol-phone-text-2-lh)'
-const W1 = 'font-(--kol-phone-weight)'
-const W2 = 'font-(--kol-phone-weight-strong)'
+const { sans: SANS, line1: LINE_1, line2: LINE_2, regular: W1, strong: W2 } = PHONE_TYPE
 
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
 const thumbSvg = (fen, light, dark) => {

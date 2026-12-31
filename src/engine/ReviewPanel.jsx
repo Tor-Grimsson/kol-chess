@@ -86,7 +86,7 @@ const GameReview = ({ active = false, compact = false }) => {
           decorate={(entry) => {
             const r = byPly.get(entry.ply)
             if (r && r.classification !== 'excellent' && compact) return (
-              <Tooltip label={r.classification}><span className="flex" aria-label={r.classification}><Badge variant={BADGE_VARIANT[r.classification]} size="xs" className="size-2 rounded-full bg-current! p-0" /></span></Tooltip>
+              <Tooltip label={r.classification}><span className="flex" aria-label={r.classification}><Badge dot variant={BADGE_VARIANT[r.classification]} /></span></Tooltip>
             )
             return r && r.classification !== 'excellent' ? (
               <Badge variant={BADGE_VARIANT[r.classification]} size="sm" className="min-w-0">

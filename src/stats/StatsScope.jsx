@@ -5,7 +5,7 @@ import { PhoneListRow, PhonePress, PhoneStack, PhoneWindowRail } from '@kolkrabb
 import { ALL } from '../lib/games.js'
 
 export const capital = (word) => (word ? `${word[0].toUpperCase()}${word.slice(1)}` : '')
-const iconOf = (timeClass) => (timeClass === ALL ? 'stat-chart-a' : TIME_CLASS_ICON[timeClass] ?? 'clock')
+const iconOf = (timeClass) => (timeClass === ALL ? 'chart-bars' : TIME_CLASS_ICON[timeClass] ?? 'clock')
 
 /**
  * StatsScope: the games Statistics counts, by time class. At a desk it is a dropdown in the filter row; on a phone a

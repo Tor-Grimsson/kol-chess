@@ -1,14 +1,14 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CommandOverlay, Menu, RailSwitcher, useMobile, useModal, useRailKeys } from '@kolkrabbi/kol-component'
-import { HubSettingsRail, PhoneLayout, SettingsAccount, WindowSignIn, useColors, useStyle } from '@kolkrabbi/kol-shell'
+import { CommandOverlay, Menu, RailSwitcher, useMobile, useRailKeys } from '@kolkrabbi/kol-component'
+import { FrameContext, HubSettingsRail, PhoneLayout, useAccount, useBrowserNav, useColors, useFrame, useFrameKeys, useScreenMenus, useStyle } from '@kolkrabbi/kol-shell'
 import { useTheme } from '@kolkrabbi/kol-framework'
 import { BOARD_THEMES } from '../chess/index.js'
 import { DOCS, HOW_TOS } from '../docs/pages.js'
 import openingsTsv from '../openings/openings.tsv?raw'
 import { getManifest } from '../data/sample-games.js'
-import { connection, squarePicture, updateAccount, useAccount } from '../lib/account.js'
-import { typing } from '../lib/keys.js'
+import { client } from '../lib/account.js'
+import ChessMark from './ChessMark.jsx'
 import { queueGame } from '../lib/gameHandoff'
 import { useGames } from '../lib/games.js'
 import { useChessSearch } from '../lib/search.js'
@@ -17,10 +17,10 @@ import useEmbed from '../useEmbed.js'
 
 export const SCREENS = [
   { at: '', label: 'Home', icon: 'chess-bishop' },
-  { at: 'games', label: 'Games', icon: 'board' },
-  { at: 'analysis', label: 'Board', icon: 'grid', keywords: 'analysis' },
+  { at: 'games', label: 'Games', icon: 'table-grid' },
+  { at: 'analysis', label: 'Board', icon: 'grid-two-by-two', keywords: 'analysis' },
   { at: 'database', label: 'Database', icon: 'terminal' },
-  { at: 'stats', label: 'Statistics', icon: 'stat-chart-a', keywords: 'stats' },
+  { at: 'stats', label: 'Statistics', icon: 'chart-bars', keywords: 'stats' },
   { at: 'docs', label: 'Docs', icon: 'book-open' },
 ]
 
@@ -77,10 +77,7 @@ const ABOUT_LINKS = [
 export const PIECE_SETS = [{ value: 'default', label: 'Default' }, { value: 'set-1', label: 'Set 1' }, { value: 'set-2', label: 'Set 2' }, { value: 'set-3', label: 'Set 3' }]
 export const BOARDS = Object.keys(BOARD_THEMES).map((k) => ({ value: k, label: k.replace('-', ' ') }))
 
-const SIGN_IN = [{ id: 'email', placeholder: 'Email', type: 'email', autoComplete: 'email' }, { id: 'password', placeholder: 'Password', type: 'password', autoComplete: 'current-password' }]
-
-const FrameContext = createContext(null)
-export const useFrame = () => useContext(FrameContext)
+export { useFrame, useScreenMenus }
 
 /** The board's settings as the gear's menu: piece set and board theme, kept in prefs. */
 export function useBoardSettings() {
@@ -111,12 +108,6 @@ export function useLiveGame(on) {
   }, [on, live])
 }
 
-export function useScreenMenus(groups) {
-  const frame = useFrame()
-  if (frame) frame.menus.current = groups
-  useEffect(() => () => { if (frame) frame.menus.current = [] }, [frame])
-}
-
 function FollowStyle() {
   useStyle('kolbox')
   useColors('style')
@@ -133,9 +124,6 @@ export default function Frame({ base, homes = [''] }) {
   const [query, setQuery] = useState('')
   const [settings, setSettings] = useState(false)
   const [tab, setTab] = useState('settings')
-  const [signingIn, setSigningIn] = useState(false)
-  const account = useAccount()
-  const modal = useModal()
   const menus = useRef([])
   const [hidden, setHidden] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -154,20 +142,11 @@ export default function Frame({ base, homes = [''] }) {
   const open = settings || atSettings
 
   const openSettings = (t = 'settings') => { setTab(t); setSettings(true) }
-  const signOut = () => connection.signOut().catch((error) => modal.alert(error.message))
+  const account = useAccount(client, { onSettings: () => openSettings('account') })
+  const nav = useBrowserNav()
   const closeSettings = () => { setSettings(false); if (atSettings) navigate(path('')) }
 
-  useEffect(() => {
-    const down = (e) => {
-      const mod = e.metaKey || e.ctrlKey
-      if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); setCommand((o) => !o) }
-      else if (mod || typing(e)) return
-      else if (e.key === 's' || e.key === 'S') { e.preventDefault(); setKeys((o) => !o) }
-    }
-    window.addEventListener('keydown', down)
-    return () => window.removeEventListener('keydown', down)
-  }, [])
-
+  useFrameKeys({ onSearch: () => setCommand((o) => !o), onShortcuts: () => setKeys((o) => !o) })
   useRailKeys({ hide: false }, { onCollapse: () => setHidden((h) => !h) })
 
   const go = (to) => { if (to !== path('analysis') || !live.current) navigate(to) }
@@ -198,7 +177,7 @@ export default function Frame({ base, homes = [''] }) {
   }, [q, rows, games]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => { setCommand(false); setQuery('') }
-  const frame = useMemo(() => ({ base, path, openSettings, openCommand: () => setCommand(true), signIn: () => setSigningIn(true), signOut, menus, live, phone: narrow, setOwnFoot }), [base, narrow]) // eslint-disable-line react-hooks/exhaustive-deps
+  const frame = useMemo(() => ({ base, path, openSettings, openCommand: () => setCommand(true), account, nav, menus, live, phone: narrow, setOwnFoot }), [base, narrow, account.user, !nav.back, !nav.forward]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const screen = rel.split('/')[0]
   const pick = (key, label, options) => ({ label, type: 'choice', options, value: String(prefs[key]), onChange: (v) => setPref(key, v) })
@@ -225,7 +204,7 @@ export default function Frame({ base, homes = [''] }) {
   if (embedded) return <FrameContext.Provider value={frame}><Outlet /></FrameContext.Provider>
 
   const places = [...SCREENS.map((s) => ({ path: path(s.at), label: s.label, icon: s.icon, selected: s.at === placeOf(screen) })),
-    { id: 'settings', label: 'Settings', icon: 'nav-settings', onPress: () => openSettings() }]
+    { id: 'settings', label: 'Settings', icon: 'gear', onPress: () => openSettings() }]
   const Shell = narrow ? PhoneLayout : 'div'
   const shell = narrow ? { places, onNavigate: go, nav: !ownFoot } : { className: 'flex h-dvh' }
 
@@ -234,9 +213,9 @@ export default function Frame({ base, homes = [''] }) {
       <FollowStyle />
       <Shell {...shell} data-chess-frame={base}>
         {switcher && (
-          <RailSwitcher ref={mark} markOpen={menu} onMark={() => setMenu((o) => !o)} markLabel="Main menu" markIcon="chess-knight"
+          <RailSwitcher ref={mark} markOpen={menu} onMark={() => setMenu((o) => !o)} markLabel="Main menu" mark={<ChessMark size={18} />}
             items={SCREENS.map((s) => ({ value: path(s.at), icon: s.icon, label: s.label }))}
-            foot={[{ value: 'settings', icon: 'nav-settings', label: 'Settings' }]}
+            foot={[{ value: 'settings', icon: 'gear', label: 'Settings' }]}
             value={open ? 'settings' : path(placeOf(screen))}
             onSelect={(r) => (r.value === 'settings' ? openSettings() : go(r.value))} />
         )}
@@ -265,15 +244,15 @@ export default function Frame({ base, homes = [''] }) {
           open={open}
           onOpen={() => openSettings()}
           onClose={closeSettings}
-          tab={!account && tab === 'account' ? 'settings' : tab}
+          tab={!account.user && tab === 'account' ? 'settings' : tab}
           onTabChange={setTab}
           sections={everywhere ? sections.map((s) => (s.label === 'Database' ? s : { ...s, screen: undefined })) : sections}
           screen={screen}
           shortcuts={SHORTCUTS}
           app={{ name: 'About', about: ABOUT, links: ABOUT_LINKS }}
-          account={account ? { content: <SettingsAccount account={account} invites={false} onName={(name) => updateAccount({ name })} onPicture={async (file) => updateAccount({ avatar: await squarePicture(file) })} onRemovePicture={() => updateAccount({ avatar: null })} /> } : undefined}
+          account={account.settings}
         />
-        {signingIn && <WindowSignIn title="Sign in" fields={SIGN_IN} okLabel="Sign in" onSubmit={async (values) => { await connection.signIn(values); setSigningIn(false) }} onClose={() => setSigningIn(false)} />}
+        {account.window}
         <CommandOverlay open={keys} mode="shortcuts" shortcuts={SHORTCUTS} currentPath={pathname} onClose={() => setKeys(false)} />
       </Shell>
     </FrameContext.Provider>

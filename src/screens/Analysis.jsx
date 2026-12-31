@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChessBoard, ChessControlsProvider, ChessDeskSet, ChessMoveStrip, ChessPanelRow, ChessPhoneBoard, ChessPhoneSet, ChessPlayerBar, GamePaste, NotationPanel, PiecePalette, clocksAt, useChessControls, useChessKeyboardShortcuts } from '../chess/index.js'
-import { Button, ButtonSplit, CommandOverlay, ChassisEditor, Input, LabeledControl, LabeledControlSection, LeftRail, Menu, MenuDropdown, Switch, TabsRow, Text, Toggle, copyText } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, ButtonSplit, CommandOverlay, ChassisEditor, Input, LabeledControl, LabeledControlSection, LeftRail, Menu, MenuDropdown, Switch, TabsRow, Text, Toggle, copyText } from '@kolkrabbi/kol-component'
 import * as chessData from '../data/sample-games.js'
 import { EngineProvider, useEngineState } from '../engine/EngineContext'
 import { EngineTab, OpeningStrip } from '../engine/AnalysisPanel'
@@ -219,13 +219,13 @@ function Screen({ onGame }) {
   )
 
   const transport = (
-      <div data-b-region="playback" className="flex select-none gap-1">
-        <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="skip-start" aria-label="First move" disabled={c.moveIndex <= 0} onClick={c.goToStart} />
-        <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="step-back" aria-label="Step back" disabled={c.moveIndex <= 0} onClick={c.stepBackward} />
-        <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly={c.isPlaying ? 'pause' : 'play'} aria-label={c.isPlaying ? 'Pause' : 'Play'} onClick={c.togglePlayback} />
-        <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="step-forward" aria-label="Step forward" disabled={c.moveIndex >= c.snapshots.length - 1} onClick={c.stepForward} />
-        <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="skip-end" aria-label="Last move" disabled={c.moveIndex >= c.snapshots.length - 1} onClick={c.goToEnd} />
-      </div>
+      <ButtonGroup columns={5} data-b-region="playback" className="select-none">
+        <Button variant="primary" size="md" iconOnly="skip-start" aria-label="First move" disabled={c.moveIndex <= 0} onClick={c.goToStart} />
+        <Button variant="primary" size="md" iconOnly="step-back" aria-label="Step back" disabled={c.moveIndex <= 0} onClick={c.stepBackward} />
+        <Button variant="primary" size="md" iconOnly={c.isPlaying ? 'pause' : 'play'} aria-label={c.isPlaying ? 'Pause' : 'Play'} onClick={c.togglePlayback} />
+        <Button variant="primary" size="md" iconOnly="step-forward" aria-label="Step forward" disabled={c.moveIndex >= c.snapshots.length - 1} onClick={c.stepForward} />
+        <Button variant="primary" size="md" iconOnly="skip-end" aria-label="Last move" disabled={c.moveIndex >= c.snapshots.length - 1} onClick={c.goToEnd} />
+      </ButtonGroup>
   )
 
 

@@ -21,7 +21,6 @@ const railOf = (path) => DOCS.reduce((rows, { at, label, icon, folder }) => {
   return rows
 }, [])
 
-const renderLink = ({ href, children }) => (href.startsWith('/') ? <Link to={href} className="text-accent-primary underline decoration-1 underline-offset-2 hover:decoration-2">{children}</Link> : undefined)
 
 /**
  * A page of Docs: the markdown file at this address, drawn as a written page.
@@ -50,7 +49,7 @@ export default function Docs({ byline, meta }) {
       title={page.title} lede={page.lede} byline={byline} meta={meta}
       crumbs={[{ label: 'Chess', onPress: () => navigate(path('')) }, 'Docs', page.folder && folderOf(page.folder).label, page.label].filter(Boolean)}
       actions={!page.folder && <Button variant="outline" size="xs" onClick={() => navigate(path('play'), { state: { act: 'new', at: Date.now() } })}>Play the bot</Button>}>
-      <MarkdownBody variant="docs" source={page.source} resolve={resolve} blocks={BLOCKS} renderLink={renderLink} />
+      <MarkdownBody variant="docs" source={page.source} resolve={resolve} blocks={BLOCKS} linkComponent={Link} />
     </DocsArticle>
   )
 }

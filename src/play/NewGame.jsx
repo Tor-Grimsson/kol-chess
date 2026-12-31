@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, ControlSlider, Input, LabeledControl, LabeledControlSection, MenuDropdown, RailAct, Text, TreeRow } from '@kolkrabbi/kol-component'
+import { Button, ControlSlider, Input, LabeledControl, LabeledControlSection, MenuDropdown, RailAct, Text, ToggleGroup, TreeRow } from '@kolkrabbi/kol-component'
 import { OPPONENTS, findOpponent } from './opponents.js'
 import { PRESETS, UNLIMITED } from './timeControls.js'
 import { tuneRows } from './PlayPage.jsx'
@@ -34,27 +34,14 @@ export default function NewGame({ initial, onStart, onOpponent, finding = false,
       <MenuDropdown variant="primary" size="md" className="w-full" ariaLabel={label} value={String(value)} options={options} onChange={onChange} />
     </LabeledControl>
   )
-  const tile = (c) => {
-    const on = draft.controlId === c.id
-    return <Button key={c.id} role="radio" aria-checked={on} data-control={c.id} variant={on ? 'inverse' : 'primary'} size="md" onClick={() => set('controlId')(c.id)}>{c.id}</Button>
-  }
   const start = () => {
     const colour = draft.colour === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : draft.colour
     onStart({ ...draft, colour })
   }
 
   const times = (
-    <div role="radiogroup" aria-label="Time control" className="flex flex-col gap-2">
-      {CLASSES.map(([klass, label]) => (
-        <div key={klass} className="flex flex-col gap-1">
-          <Text variant="label" ink="body" data-time-class>{label}</Text>
-          <div className="grid grid-cols-3 gap-2">
-            {PRESETS.filter((c) => c.klass === klass).map(tile)}
-            {klass === 'classical' && tile(UNLIMITED)}
-          </div>
-        </div>
-      ))}
-    </div>
+    <ToggleGroup ariaLabel="Time control" size="md" value={draft.controlId} onChange={set('controlId')}
+      groups={CLASSES.map(([klass, label]) => ({ title: label, options: [...PRESETS.filter((c) => c.klass === klass), ...(klass === 'classical' ? [UNLIMITED] : [])].map((c) => ({ value: c.id, label: c.id })) }))} />
   )
 
   const opponentSection = (

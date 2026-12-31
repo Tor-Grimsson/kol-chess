@@ -63,7 +63,7 @@ Two agents read every file under `src/` on 2026-12-31, on kol-component 0.492.0,
 
 ## Waiting
 
-On kol-ds-ui: filed 2026-12-31 as `ChassisGapsFromChess` (`lobby/outbox/ChassisGapsFromChess.md`). None is fixed here.
+On kol-ds-ui: `ChassisGapsFromChess` returned 2026-12-31 (kol-component 0.493.0, kol-shell 0.199.0, kol-dashboards 0.35.0, kol-framework 0.100.0, kol-icons 0.92.0) and is taken in here: `useFrameKeys`, `useScreenMenus`, `useAccount`, `useBrowserNav`, `MobilePicker` (Database), `ToggleGroup groups` (New game), `AccountMenu phone`, `ButtonGroup columns` (playback), `SpecList onPress`, `ProportionBar joined`, `Badge dot` and `iconOnly`, `PHONE_TYPE`, `MarkdownBody linkComponent`, `useLoadMore` (Games), `chess-bishop-solid`. Still by hand: the Board's file head (`LeftRailFileNameOverlapsCollapse`, filed), `StatsScope` and `FilterPhone`'s pickers, `ChessTimeGrid`, Home's picture cards, Analysis's paged menu, the database's mobile page.
 
 - The frame's keys (⌘K, `S`) and a screen's rows in the main menu: the same code is in kol-monitor and kol-vdr.
 - The account's wiring: the chip, its menu, the sign-in window, the Account tab, and `src/lib/account.js`, a near copy of kol-vdr's.

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { PHONE_TYPE } from '@kolkrabbi/kol-shell'
 
-const LINE = 'text-(length:--kol-phone-text-2) leading-(--kol-phone-text-2-lh)'
+const LINE = PHONE_TYPE.line2
 
 /**
  * ChessMoveStrip: A game's moves in one line. A game's moves as one line that scrolls sideways, under a phone's title bar. Each move number, then

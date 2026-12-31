@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BrowseBar, CatalogFrame, CatalogSearch, PhoneCaption, PhoneCard, PhoneChips, PhonePage, PhoneStack, PhoneTable, PhoneTabs } from '@kolkrabbi/kol-shell'
-import { Button, ButtonBase, ContentCard, Input, RailFile, TabsRow, Text, copyText } from '@kolkrabbi/kol-component'
+import { Button, ButtonBase, ContentCard, Input, RailFile, TabsRow, Text, copyText, useLoadMore } from '@kolkrabbi/kol-component'
 import { ChessHoverBoard } from '../chess/index.js'
 import { queueGame } from '../lib/gameHandoff'
 import { finalFen } from '../lib/finalFen.js'
@@ -26,6 +26,13 @@ const PLAYERS = [
   { header: 'Games', width: 96, render: (p) => p.games },
   { header: 'Last game', width: 128, phone: false, sortKey: 'date', render: (p) => p.date },
 ]
+
+/** A mark after the rows: near it, the next page is asked for. */
+function LoadMore({ count, more, onMore }) {
+  const end = useRef(null)
+  useLoadMore(end, { count, more, onMore, near: 1200 })
+  return <div ref={end} />
+}
 
 export default function Games() {
   const navigate = useNavigate()
@@ -73,7 +80,7 @@ export default function Games() {
     const held = found.filter((g) => isKind(g, kind))
     const [now] = results.sorts.filter((s) => s.value === results.sort)
     return (
-      <PhonePage title="Games" bleed onScroll={(e) => { const el = e.currentTarget; if (drawn < held.length && el.scrollHeight - el.scrollTop - el.clientHeight < 1200) setDrawn((n) => n + PAGE) }} end={<Button iconOnly="plus" radius="full" variant="accent" aria-label="New game" onClick={() => navigate(frame.path('play'), { state: { act: 'new', at: Date.now() } })} />}>
+      <PhonePage title="Games" bleed end={<Button iconOnly="plus" radius="full" variant="accent" aria-label="New game" onClick={() => navigate(frame.path('play'), { state: { act: 'new', at: Date.now() } })} />}>
         <PhoneStack><Input type="search" size="lg" placeholder="Search" aria-label="Search" value={typed} onChange={(e) => setTyped(e.target.value)} onClear={() => setTyped('')} /></PhoneStack>
         <PhoneTabs scroll ariaLabel="Games" value={kind} onChange={(id) => { setKind(id); setDrawn(PAGE) }} tabs={kindTabs(found)} />
         <PhoneChips ariaLabel="Result" value={result} onChange={setResult} chips={[{ value: 'all', label: 'All' }, { value: 'win', label: 'Wins' }, { value: 'draw', label: 'Draws' }, { value: 'loss', label: 'Losses' }]} />
@@ -85,6 +92,7 @@ export default function Games() {
         )}
         {games && gamesView === 'list' && <PhoneCard flush><PhoneTable rowKey={(g) => g.id} onRow={load} rows={held.slice(0, 200)} columns={gameColumns} /></PhoneCard>}
         {games && gamesView !== 'list' && <PhoneStack className="pt-3">{held.slice(0, drawn).map((g) => <GameCard key={g.id} game={g} onOpen={() => load(g)} onReview={() => review(g)} />)}</PhoneStack>}
+        <LoadMore count={drawn} more={gamesView !== 'list' && drawn < held.length} onMore={() => setDrawn((n) => n + PAGE)} />
       </PhonePage>
     )
   }

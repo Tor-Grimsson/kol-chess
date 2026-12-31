@@ -1,9 +1,8 @@
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CatalogFrame, HomeSections, PhoneListRow, PhonePage, PhoneSection, PhoneStrip } from '@kolkrabbi/kol-shell'
 import { ChessGameCard, ChessRatingTile, TIME_CLASS_ICON } from '../chess/index.js'
-import { Avatar, Badge, Button, ButtonBase, CardSection, Divider, Menu, Table, Text, ToggleGroup } from '@kolkrabbi/kol-component'
-import { IconLoader } from '@kolkrabbi/kol-icons'
+import { AccountMenu, Avatar, Badge, Button, ButtonBase, CardSection, SpecList, Table, Text, ToggleGroup } from '@kolkrabbi/kol-component'
 import { getManifest } from '../data/sample-games.js'
 import { queueGame } from '../lib/gameHandoff'
 import { dateOf, useGames, usePgn } from '../lib/games.js'
@@ -13,7 +12,7 @@ import { diagnose } from '../insights/diagnose.js'
 import { initialsOf } from '../play/opponents.js'
 import { useFrame } from './Frame.jsx'
 import HomeTopBar from './HomeTopBar.jsx'
-import ChessHomeRail, { PLAYER, useAccountChip } from './ChessHomeRail.jsx'
+import ChessHomeRail, { PLAYER, PLAYER_PICTURE } from './ChessHomeRail.jsx'
 import { finalFen } from './Games.jsx'
 import { GameBoard } from './GameRow.jsx'
 
@@ -35,18 +34,6 @@ const Tile = ({ game, label, verb, onClick }) => {
       <Text as="p" variant="row" ink="strong" className="truncate">{label}</Text>
       <Button variant="primary" size="xs" className="w-full" onClick={onClick}>{verb}</Button>
     </div>
-  )
-}
-
-const PhoneAccount = () => {
-  const { account, accountMenu } = useAccountChip()
-  return (
-    <Menu aria-label="Account" align="end" onSelect={(r) => r.run?.()} groups={accountMenu}
-      trigger={({ open, props }) => (
-        <ButtonBase hover={false} aria-label="Account" aria-expanded={open} {...props} data-account>
-          <Avatar initial={account.initial?.toUpperCase() ?? <IconLoader name="user" size={16} />} src={account.picture} size="md" data-type-free />
-        </ButtonBase>
-      )} />
   )
 }
 
@@ -84,7 +71,7 @@ export default function Home() {
 
   if (frame.phone) {
     return (
-      <PhonePage title="Home" bleed end={<PhoneAccount />}>
+      <PhonePage title="Home" bleed end={<AccountMenu phone initial={frame.account.chip.account.initial?.toUpperCase()} src={frame.account.chip.account.picture} groups={frame.account.chip.accountMenu} data-account />}>
         <HomeSections phone sections={[{ title: 'Start', presses: [
           { label: 'New game', icon: 'plus', onClick: () => go('play', { act: 'new' }) },
           { label: 'Paste game', icon: 'edit', onClick: () => go('analysis', { act: 'paste' }) },
@@ -114,7 +101,7 @@ export default function Home() {
           <div className="mx-auto flex max-w-[var(--kol-content-canvas)] flex-col gap-6 px-8 py-6">
             <header className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Avatar initial={initialsOf(PLAYER)} size="md" />
+                <Avatar initial={initialsOf(PLAYER)} src={PLAYER_PICTURE} size="md" />
                 <Text variant="title" ink="emphasis">{PLAYER}</Text>
               </div>
               <Text variant="meta" ink="body">{`${MANIFEST.totalGames.toLocaleString('en')} games, ${MANIFEST.monthsTracked} months`}</Text>
@@ -159,21 +146,7 @@ export default function Home() {
               </div>
 
               <CardSection title="Stats" action={<Button iconOnly="chevron-right" aria-label="Statistics" onClick={() => go('stats')} />} className="self-start">
-                <div className="flex flex-col">
-                  <div className="flex items-center justify-between py-2">
-                    <Text variant="row" ink="strong">Games</Text>
-                    <Text variant="row" ink="emphasis">{all.length.toLocaleString('en')}</Text>
-                  </div>
-                  {ratings.map(([t, r]) => (
-                    <Fragment key={t}>
-                      <Divider />
-                      <ButtonBase hover={false} className="flex items-center justify-between py-2 text-left" onClick={() => go('stats')}>
-                        <Text variant="row" ink="strong" className="capitalize">{t}</Text>
-                        <Text variant="row" ink="emphasis">{r}</Text>
-                      </ButtonBase>
-                    </Fragment>
-                  ))}
-                </div>
+                <SpecList items={[{ label: 'Games', value: all.length.toLocaleString('en') }, ...ratings.map(([t, r]) => ({ label: t[0].toUpperCase() + t.slice(1), value: r, onPress: () => go('stats') }))]} />
               </CardSection>
             </div>
           </div>

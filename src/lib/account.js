@@ -1,7 +1,5 @@
 // The account: KOL's one connection (kol-ds-ui docs/documentation/04-compositions/31-sign-in.md) to this app's server (`api/`).
 // The account is fxr's: the server asks fxr's who is signed in. The preferences' copy on it is `cloud.js`.
-import { useSyncExternalStore } from 'react'
-
 const SERVER = import.meta.env.VITE_ACCOUNT_API || 'https://chess-api.kolkrabbi.io'
 const KEY = 'kol-chess-account'
 const DAY = 24 * 60 * 60_000 // the name and the picture come from the browser, and are asked for again once a day
@@ -76,18 +74,14 @@ export const connection = {
   signInUrl: () => '/',
 }
 
-/** `{ name, email, avatar }`, or null when signed out. */
-export const useAccount = () => useSyncExternalStore((tell) => { listeners.add(tell); return () => listeners.delete(tell) }, () => account?.user ?? null)
-export const updateAccount = (change) => me('PATCH', change)
-
-/** A picked picture as a 256 square, cut from its middle. */
-export async function squarePicture(file) {
-  const image = await createImageBitmap(file)
-  const side = Math.min(image.width, image.height)
-  const canvas = Object.assign(document.createElement('canvas'), { width: 256, height: 256 })
-  canvas.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 256, 256)
-  image.close()
-  return canvas.toDataURL('image/webp', 0.85)
+const current = () => account?.user ?? null
+/** The account as KOL's `useAccount` reads it (kol-shell). */
+export const client = {
+  signIn: connection.signIn,
+  signOut: connection.signOut,
+  current,
+  subscribe: (tell) => { listeners.add(tell); return () => listeners.delete(tell) },
+  update: (change) => me('PATCH', change),
 }
 
 window.addEventListener('storage', (e) => { if (e.key === null || e.key === KEY) { account = read(); tellAll() } })

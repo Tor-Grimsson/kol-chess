@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { DatabaseScreen } from '@kolkrabbi/kol-database'
-import { PhoneCaption, PhoneCard, PhoneListRow, PhonePage, PhoneTable, PhoneValueRow, PhoneWindowRail } from '@kolkrabbi/kol-shell'
+import { MobilePicker, PhoneCaption, PhoneCard, PhonePage, PhoneStack, PhoneTable } from '@kolkrabbi/kol-shell'
 import { getGameByUrl } from '../data/sample-games.js'
 import { queueGame } from '../lib/gameHandoff'
 import { DOCS, HOW_TOS } from '../docs/pages.js'
@@ -35,7 +35,6 @@ const wordsOf = (value, type = '') => {
 function DatabasePhone({ onRow, run }) {
   const reads = run ? [{ title: run.sql, sql: run.sql }, ...READS] : READS
   const [at, setAt] = useState(0)
-  const [picking, setPicking] = useState(false)
   const [read, setRead] = useState({})
   useEffect(() => {
     let live = true
@@ -46,7 +45,7 @@ function DatabasePhone({ onRow, run }) {
   const { result, error } = read
   return (
     <PhonePage title="Database" bleed data-b-region="database">
-      <PhoneCard><PhoneValueRow label="Table" value={<span className="max-w-60 truncate">{reads[at].title}</span>} onClick={() => setPicking(true)} data-table-picker /></PhoneCard>
+      <PhoneStack><MobilePicker label="Table" options={reads.map((r, i) => ({ value: String(i), label: r.title }))} value={String(at)} onPick={(i) => setAt(Number(i))} data-table-picker /></PhoneStack>
       <PhoneCard flush title={result ? `${result.rows.length.toLocaleString()} rows` : undefined}>
         {!result && <PhoneCaption>{error ?? 'Reading…'}</PhoneCaption>}
         {result && (
@@ -54,11 +53,6 @@ function DatabasePhone({ onRow, run }) {
             columns={result.columns.map((name, i) => ({ key: name, header: name.replace(/_/g, ' '), width: 112, align: /INT|DOUBLE|DECIMAL|FLOAT/i.test(result.types?.[i] ?? '') ? 'right' : 'left', render: (row) => wordsOf(row[name], result.types?.[i]) }))} />
         )}
       </PhoneCard>
-      {picking && (
-        <PhoneWindowRail title="Table" onClose={() => setPicking(false)} flush>
-          {reads.map((r, i) => <PhoneListRow key={r.title} label={r.title} lit={i === at} onClick={() => { setAt(i); setPicking(false) }} />)}
-        </PhoneWindowRail>
-      )}
     </PhonePage>
   )
 }
