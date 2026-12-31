@@ -3,7 +3,7 @@ title: Chess system
 type: reference
 status: active
 created: 2026-07-31
-updated: 2026-12-28
+updated: 2026-12-31
 description: The chess board and analysis apparatus
 aliases:
   - chess
@@ -40,15 +40,14 @@ import { ChessBoard, ChessDeskSet } from '../chess/index.js'
 
 | Group | Exports | What it is |
 |-------|---------|-----------|
-| **Board + variants** | `ChessBoard`, `ChessBoardWithControls`, `ChessBoardWithSidebar`, `ChessBoardFullscreen` | the board and its four framings (bare / +controls / +sidebar / fullscreen); since 0.16.0 the board asks for the promotion piece, and `ChessBoardWithSidebar` with `tabs` is the analysis stage, the playable board beside `ChessSidebar` with those tabs |
-| **Apparatus** | `ChessAnalysisLayout`, `ChessSidebar`, `NotationPanel`, `PlaybackControls`, `VariationTree`, `GameArchiveTable`, `AlternativeControlsMock` | the full analysis layout: move notation, playback transport, variation tree, and the archive table (the game picker is a KOL `MenuDropdown` inside the controls since 0.2.0; the dead `GameSelector` export was deleted 2026-07-15; since 0.8.0 `NotationPanel` takes `decorate(entry) => node`, rendered trailing each SAN, so a consumer hangs a review `Badge` or an eval delta without re-authoring the move list) |
+| **Board** | `ChessBoard` | the board; since 0.16.0 it asks for the promotion piece |
+| **Apparatus** | `NotationPanel`, `PiecePalette`, `GamePaste` | the move notation, the pieces to place in edit mode, a game pasted as PGN or URL (since 0.8.0 `NotationPanel` takes `decorate(entry) => node`, rendered trailing each SAN, so a screen hangs a review `Badge` or an eval delta without re-authoring the move list) |
 | **Board set** | `ChessBoardSet`, `ChessDeskSet`, `ChessPhoneSet`, `ChessMoveStrip`, `ChessPlayerBar`, `ChessPanelRow` | the board with a player bar over and under it and a panel beside it, that set wired for a desk, its phone form, the moves in one line, and one player's row; see Board set below |
 | **Phone parts** | `ChessPhoneBoard`, `ChessBoardThumb`, `ChessGameCard`, `ChessGameCell`, `ChessRatingTile`, `ChessTimeGrid`, `TIME_CLASS_ICON` | see Phone parts below |
 | **Readouts** | `ChessEval`, `ChessOpeningStrip`, `ChessReviewSummary`, `ChessClock`, `ChessAutopsyRow` | since 0.16.0: the engine's score, bar and lines; the opening's name and book status; a review's accuracy and move-class counts; one side's clock; one move of an opening's most-played road. Each draws what it is given, the engine and lookups stay with the screens |
-| **Over a list** | `ChessHoverBoard`, `ChessResultBar`, `ChessResultMark`, `ChessExploreRow`, `GameArchiveOverlay` | since the release after 0.20.0: a position on a small board in a card at the pointed row's end; wins, draws and losses as one bar; one move played from a position; the archive over the board. See Over a list below |
+| **Over a list** | `ChessHoverBoard`, `ChessResultBar`, `ChessResultMark`, `ChessExploreRow` | since the release after 0.20.0: a position on a small board in a card at the pointed row's end; wins, draws and losses as one bar; one move played from a position; the archive over the board. See Over a list below |
 | **Clock times** | `baseMs`, `clockTimes`, `clocksAt` | plain functions: a time control's starting time, the clock times a record carries, both clocks at a move |
 | **Pieces** | `ChessPiece` | piece renderer + 3 bundled SVG sets (`chess-vector-set`, `chess-extra-set/set-1,2,3`) |
-| **Hero** | `ChessHero` | landing / specimen hero |
 | **State** | `ChessControlsProvider`, `useChessControls`, `createSnapshotsFromPgn` | context that drives board ⇄ notation ⇄ playback sync |
 | **PGN engine** | `buildMoveTree` | parses PGN into a move tree (variations included) |
 
@@ -97,7 +96,6 @@ The bars are 40 high and 8 from the board. The panel is 0.54 of the board's side
 | `ChessResultBar` | `ProportionBar variant="labelled"` in `--chess-result-win`, `-draw` and `-loss`, the count of games over it; whole percents that sum to 100 | `win`, `draw`, `loss`, `label`, `labels` (`{ win, draw, loss }`), `count` (the three's sum when left out) |
 | `ChessResultMark` | a result as a small square: plus on green, minus on red, equals on grey | `result` (`win`, `draw`, `loss`) |
 | `ChessExploreRow` | the move, the games it was played in, its score as a `ProportionBar` and a percent; lit on hover | `san`, `games`, `scorePct`, `onClick`, `className` |
-| `GameArchiveOverlay` | `GameArchiveTable` in a `FullscreenOverlay`, 1100 wide or the window less 48, 88% of its height at most, with Close at the top right | `open`, `onClose`, `chessData`, `onGameLoad` |
 
 `clocksAt(game, ply)` takes a game with `timeControl` and `pgn` and gives `{ white, black }` in ms, or none for a game without a clock. The app's use of these is on [[../05-app/02-games|Games]], [[../05-app/06-statistics|Statistics]] and [[../05-app/03-board|Board]].
 

@@ -3,6 +3,7 @@ import { HomeRail } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import { getSampleGames } from '../data/sample-games.js'
 import { titleOf } from '../lib/games.js'
+import { useAccount } from '../lib/account.js'
 import { useChessSearch } from '../lib/search.js'
 import { usePrefs } from '../lib/prefs.js'
 import { SCREENS, useFrame } from './Frame.jsx'
@@ -14,11 +15,25 @@ const ELSEWHERE = [
   ['GitHub', 'https://github.com/Tor-Grimsson/kol-chess'],
 ]
 
+/** Who is signed in, as HomeRail's `account` and `accountMenu`. */
+export function useAccountChip() {
+  const account = useAccount()
+  const { openSettings, signIn, signOut } = useFrame()
+  const who = account?.name || account?.email
+  return {
+    account: { name: who ?? 'Not signed in', initial: who?.[0], picture: account?.avatar ?? undefined },
+    accountMenu: account
+      ? [[{ label: who, icon: 'user', disabled: true }, { label: 'Account settings…', icon: 'nav-settings', run: () => openSettings('account') }], [{ label: 'Sign out', run: signOut }]]
+      : [{ title: 'Not signed in', rows: [{ label: 'Sign in…', icon: 'user', run: signIn }] }],
+  }
+}
+
 export default function ChessHomeRail({ at, games, byId, onLoad }) {
   const navigate = useNavigate()
   const frame = useFrame()
   const { find } = useChessSearch(games, frame.path)
   const { starred } = usePrefs()
+  const chip = useAccountChip()
   return (
     <HomeRail
       title="Chess"
@@ -28,7 +43,7 @@ export default function ChessHomeRail({ at, games, byId, onLoad }) {
         [{ label: 'Settings…', shortcut: '⌘,', run: () => frame.openSettings() }],
       ]}
       headAction={{ icon: 'search', label: 'Search', onClick: frame.openCommand }}
-      account={{ name: PLAYER, initial: PLAYER[0] }}
+      {...chip}
       {...find.field}
       items={[
         ...SCREENS.map((s) => ({ id: s.at || 'home', icon: s.icon, label: s.label, selected: s.at === at, onClick: () => navigate(frame.path(s.at)) })),

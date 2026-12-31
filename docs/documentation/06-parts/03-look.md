@@ -70,7 +70,7 @@ Under 768 and on a tablet held upright, from the phone pictures on [[04-referenc
 | Set | player row, board edge to edge, player row; it never scrolls | `ChessPhoneSet` |
 | Top bar | the game's name, or the opponent's on Play; Back and Forward on Board; More | `PhoneTopBar` |
 | Rail | one, under the board: Moves, Engine, Review, Explore, or Moves and How it picks in a game. No head row | `PhoneRail` |
-| Foot bar | none on the board screen; the places bar on every other screen | `PhoneNav` |
+| Foot bar | none on the board screen; the places bar on every other screen | `PhoneLayout` |
 | Other screens | a large title and one column | `PhonePage`, `PhoneRow` |
 | Database | a desk-only card | `PhoneDeskOnly` |
 

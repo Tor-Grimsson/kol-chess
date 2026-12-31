@@ -237,12 +237,6 @@ const ChessBoard = ({ fen, size = 'desktop', orientation = 'white', showPieces =
       ? [...Array(FILES.length).keys()]
       : [...Array(FILES.length).keys()].reverse()
 
-  const filesForOrientation = orientation === 'white' ? FILES : [...FILES].reverse()
-  const ranksForOrientation =
-    orientation === 'white'
-      ? [...Array(8).keys()].map((i) => 8 - i)
-      : [...Array(8).keys()].map((i) => i + 1)
-
   const theme = BOARD_THEMES[boardTheme] || BOARD_THEMES['green-white']
 
   return (

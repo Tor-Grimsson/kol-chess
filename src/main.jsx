@@ -1,9 +1,10 @@
-import { StrictMode, useEffect } from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ModalProvider } from '@kolkrabbi/kol-component'
-import { installPointerFocus } from '@kolkrabbi/kol-framework'
+import { hideLoaderApp, installPointerFocus } from '@kolkrabbi/kol-framework'
 import './index.css'
+import './lib/cloud.js'
 import Frame from './screens/Frame.jsx'
 import Home from './screens/Home.jsx'
 import Games from './screens/Games.jsx'
@@ -20,17 +21,10 @@ const FromA = () => {
   return <Navigate to={{ pathname: pathname.replace(/^\/a\/*/, '/'), search, hash }} state={state} replace />
 }
 
-/** Takes the boot curtain in `index.html` away once the first screen is drawn. */
-const BootDone = () => {
-  useEffect(() => { document.getElementById('boot')?.remove() }, [])
-  return null
-}
-
 installPointerFocus()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BootDone />
     <BrowserRouter>
       <ModalProvider>
         <Routes>
@@ -54,3 +48,5 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+hideLoaderApp()

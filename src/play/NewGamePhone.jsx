@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, ControlSlider, LabeledControl, MenuDropdown, ToggleGroup } from '@kolkrabbi/kol-component'
 import { ChessTimeGrid, TIME_CLASS_ICON } from '../chess/index.js'
 import { PhoneHero, PhonePage, PhonePress, PhoneRow, PhoneWindowRail, PhoneStack } from '@kolkrabbi/kol-shell'
 import { OPPONENTS } from './opponents.js'
 import { PRESETS, UNLIMITED, controlLabel, findControl } from './timeControls.js'
-import { ANY, BANDS, ENGINE_ELOS, OPP_BANDS, TIME_CLASSES, YEARS } from './PlayPage.jsx'
+import { tuneRows } from './PlayPage.jsx'
 
 const tiles = (list) => list.map((c) => ({ id: c.id, label: controlLabel(c) }))
 const GROUPS = [['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid'], ['classical', 'Classical']]
@@ -73,12 +73,7 @@ export default function NewGamePhone({ initial, onStart, onOpponent, tune, bookP
       )}
       {step === 'tune' && tune && (
         <PhoneWindowRail title="More" onClose={back}>
-          {draft.opponentKey === 'me' && pick('Era', tune.year, [ANY, ...YEARS].map((v) => ({ value: v, label: v === ANY ? 'All years' : v })), tune.setYear)}
-          {draft.opponentKey === 'me' && pick('Rating band', tune.band, [ANY, ...BANDS].map((v) => ({ value: String(v), label: v === ANY ? 'Whole career' : String(v) })), tune.setBand)}
-          {draft.opponentKey === 'me' && pick('Against opponents rated', tune.oppBand, [ANY, ...OPP_BANDS].map((v) => ({ value: String(v), label: v === ANY ? 'Anyone' : `${v} ± 50` })), tune.setOppBand)}
-          {draft.opponentKey === 'me' && pick('Time class', tune.timeClass, [ANY, ...TIME_CLASSES].map((v) => ({ value: v, label: v === ANY ? 'Any' : v })), tune.setTimeClass)}
-          <LabeledControl label={`Sharpness, ${tune.sharpness}`}><ControlSlider min={0} max={4} step={1} value={tune.sharpness} onChange={tune.setSharpness} /></LabeledControl>
-          {pick('Engine strength, out of book', tune.engineElo, ENGINE_ELOS.map((e) => ({ value: String(e), label: `${e} Elo` })), (v) => tune.setEngineElo(Number(v)))}
+          {tuneRows(draft, tune).map((r, i) => (r.slider ? <LabeledControl key={i} label={r.label}><ControlSlider {...r.slider} /></LabeledControl> : <Fragment key={i}>{pick(r.label, r.value, r.options, r.onChange)}</Fragment>))}
         </PhoneWindowRail>
       )}
     </>

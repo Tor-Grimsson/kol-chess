@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, ControlSlider, Input, LabeledControl, LabeledControlSection, MenuDropdown, RailAct, Text, TreeRow } from '@kolkrabbi/kol-component'
 import { OPPONENTS, findOpponent } from './opponents.js'
 import { PRESETS, UNLIMITED } from './timeControls.js'
-import { ANY, BANDS, ENGINE_ELOS, OPP_BANDS, TIME_CLASSES, YEARS } from './PlayPage.jsx'
+import { tuneRows } from './PlayPage.jsx'
 
 const CLASSES = [['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid'], ['classical', 'Classical']]
 
@@ -87,14 +87,7 @@ export default function NewGame({ initial, onStart, onOpponent, finding = false,
       {gameSection}
       {tune && (
         <LabeledControlSection variant="editor" label="More" collapsible defaultOpen={false}>
-          {draft.opponentKey === 'me' && pick('Era', tune.year, [ANY, ...YEARS].map((v) => ({ value: v, label: v === ANY ? 'All years' : v })), tune.setYear)}
-          {draft.opponentKey === 'me' && pick('Rating band', tune.band, [ANY, ...BANDS].map((v) => ({ value: String(v), label: v === ANY ? 'Whole career' : String(v) })), tune.setBand)}
-          {draft.opponentKey === 'me' && pick('Against opponents rated', tune.oppBand, [ANY, ...OPP_BANDS].map((v) => ({ value: String(v), label: v === ANY ? 'Anyone' : `${v} ± 50` })), tune.setOppBand)}
-          {draft.opponentKey === 'me' && pick('Time class', tune.timeClass, [ANY, ...TIME_CLASSES].map((v) => ({ value: v, label: v === ANY ? 'Any' : v })), tune.setTimeClass)}
-          <LabeledControl horizontal label={`Sharpness, ${tune.sharpness}`}>
-            <ControlSlider min={0} max={4} step={1} value={tune.sharpness} onChange={tune.setSharpness} />
-          </LabeledControl>
-          {pick('Engine strength, out of book', tune.engineElo, ENGINE_ELOS.map((e) => ({ value: String(e), label: `${e} Elo` })), (v) => tune.setEngineElo(Number(v)))}
+          {tuneRows(draft, tune).map((r, i) => (r.slider ? <LabeledControl key={i} horizontal label={r.label}><ControlSlider {...r.slider} /></LabeledControl> : <Fragment key={i}>{pick(r.label, r.value, r.options, r.onChange)}</Fragment>))}
         </LabeledControlSection>
       )}
     </div>

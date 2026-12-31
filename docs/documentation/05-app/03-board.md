@@ -3,7 +3,7 @@ title: Board
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-29
+updated: 2026-12-31
 description: One game on a board
 sources:
   - node_modules/@kolkrabbi/kol-shell/src/PhoneRail.jsx
@@ -82,9 +82,9 @@ The foot is two rows: First, Step back, Play, Step forward and Last across the p
 | Jump to a move | the move list |
 | Flip board | the panel's foot, the File menu and View |
 | Setup position | the panel's foot |
-| Copy PGN, Open game | the panel's foot and the File menu |
+| Copy PGN | the panel's foot and the File menu |
 | Paste game | the File menu |
-| Find a game | `G` or the foot's search button opens the game finder: type a name or an opening, Enter loads the game |
+| Find a game, Open game | `G`, the foot's search button, its folder button or Open game in the File menu opens the game finder: type a name or an opening, Enter loads the game |
 | Pick a game, and what the game was | Moves, Info |
 | Piece set, Board theme | the gear, and the settings window |
 | Clear board | Moves, Moves, in setup mode only |
@@ -96,7 +96,7 @@ Nothing. A game arrives through `lib/gameHandoff.js`.
 
 ## Parts
 
-`EditorShell`, `LeftRail`, `Rail` with `RailHeader` (the right rail), `TreeRow` and `ChessResultBar` (This opening), `Menu` (the File menu and the gear), `CommandOverlay` (the game finder), `TabsRow` (`cell`, then the underline row), `Switch`, `LabeledControlSection`, `LabeledControl`, `MenuDropdown`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `ChessBoard`, `NotationPanel`, `PiecePalette`, `GamePaste`, `ChessPanelRow` (the engine, the position's name, setup), `ChessExploreRow` and `GameArchiveOverlay` (Open game). `ChessDeskSet` lays the set out; the screen hands it the gear's groups (`settings`, from `useBoardSettings`). On mobile: `ChessPhoneSet`, `ChessPlayerBar`, `ChessExploreRow`, `GamePaste inline`, and kol-shell's `PhoneTopBar`, `PhoneRail`, `PhoneRailPage`, `PhoneRow` and `PhoneCatalog`. The app's own parts are on [[../06-parts/01-chess-system|Chess system]].
+`ChassisEditor`, `LeftRail`, `Rail` with `RailHeader` (the right rail), `TreeRow` and `ChessResultBar` (This opening), `Menu` (the File menu and the gear), `CommandOverlay` (the game finder), `TabsRow` (`cell`, then the underline row), `Switch`, `LabeledControlSection`, `LabeledControl`, `MenuDropdown`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `ChessBoard`, `NotationPanel`, `PiecePalette`, `GamePaste`, `ChessPanelRow` (the engine, the position's name, setup), and `ChessExploreRow`. `ChessDeskSet` lays the set out; the screen hands it the gear's groups (`settings`, from `useBoardSettings`). On mobile: `ChessPhoneSet`, `ChessPlayerBar`, `ChessExploreRow`, `GamePaste inline`, and kol-shell's `PhoneTopBar`, `PhoneRail`, `PhoneRailPage`, `PhoneRow` and `PhoneCatalog`. The app's own parts are on [[../06-parts/01-chess-system|Chess system]].
 
 ## Keys
 

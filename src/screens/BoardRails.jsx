@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { LabeledControlSection, Rail, RailHeader, RailResize, Button, Switch, Text, Tooltip, TreeRow } from '@kolkrabbi/kol-component'
+import { LabeledControlSection, Rail, RailHeader, Button, Switch, Text, Tooltip, TreeRow } from '@kolkrabbi/kol-component'
 import { ChessResultBar } from '../chess/index.js'
 import { EngineTab } from '../engine/AnalysisPanel'
 import { useEngineState } from '../engine/EngineContext'
@@ -33,7 +33,6 @@ export function SameOpening({ game, games, onLoad }) {
 export function AnalysisRail({ reviewing, onReview, onHide }) {
   const { engineOn, setEngineOn } = useEngineState()
   return (
-    <RailResize token="kol-kolbox-rail-right" side="right">
       <Rail mode="docked" side="right" aria-label="Analysis"
         header={<RailHeader docked title="Analysis" actions={<Tooltip label="Hide the right rail" shortcut="]" triggerClassName="inline-flex"><Button iconOnly="panel-right" aria-label="Hide the right rail" onClick={onHide} iconSize={16} /></Tooltip>} />}>
         <LabeledControlSection variant="editor" label="Engine" end={<Switch size="sm" checked={engineOn} onChange={setEngineOn} aria-label="Engine" />}>
@@ -43,6 +42,5 @@ export function AnalysisRail({ reviewing, onReview, onHide }) {
           {reviewing && <GameReview active compact />}
         </LabeledControlSection>
       </Rail>
-    </RailResize>
   )
 }

@@ -10,7 +10,6 @@ const PALETTE_PIECES = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king']
  * consumes it via placePiece; clicking the selected piece again deselects.
  * Padding-free: composer owns chrome via `className`.
  *
- * Extracted from AlternativeControlsMock (0.5.2).
  *
  * @param {string} className chrome from the composer
  */

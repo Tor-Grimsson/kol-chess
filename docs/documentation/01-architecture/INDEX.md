@@ -2,7 +2,7 @@
 title: Architecture
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 description: The app's shape. Its folders, its addresses, the frame every screen stands in, and the switch between samples and the real engine, model, database and archive.
 aliases:
   - architecture
@@ -20,17 +20,18 @@ related:
   - "[[../05-app/INDEX|the app]]"
   - "[[../06-parts/INDEX|the parts]]"
   - "[[../../operations/01-chess-sitemap|Chess sitemap]]"
+  - "[[../../operations/04-services|Services]]"
 ---
 
 # Architecture
 
-One React app, eight screens in one frame, no server. The chess parts, the screens and the brains are here; every other part comes from KOL.
+One React app, eight screens in one frame. Its one server (`api/`) holds the preferences of who is signed in, see [[../../operations/04-services|Services]]. The chess parts, the screens and the brains are here; every other part comes from KOL.
 
 ## Folders
 
 | Folder | Holds |
 |---|---|
-| `src/main.jsx` | the addresses, and taking the boot curtain away |
+| `src/main.jsx` | the addresses, and taking the loader away |
 | `src/chess/` | the chess parts: the board, the pieces, the notation, the player bars, the cards, and their styles (`chess.css`); see [[../06-parts/INDEX\|the parts]] |
 | `src/screens/` | the screens, the frame (`Frame.jsx`), Home's rail, the row and the card of a game, the filters |
 | `src/play/` | a game against the bot: the opponents, the opening books, the clocks, the encoder the model reads |
@@ -42,7 +43,8 @@ One React app, eight screens in one frame, no server. The chess parts, the scree
 | `src/openings/` | the opening names and the index over them |
 | `src/data/` | the adapter to the archive, and 367 sample games |
 | `src/docs/` | the pages of Docs, in markdown, and the live blocks in them |
-| `src/lib/` | the rules (chessops), games, search, preferences |
+| `src/lib/` | the rules (chessops), games, search, preferences, the account (`account.js`) and the preferences' copy on it (`cloud.js`) |
+| `api/` | the Cloudflare Worker `kol-chess-api` and its table |
 
 The addresses are listed in the [[../../operations/01-chess-sitemap|Chess sitemap]]. What each screen holds is in [[../05-app/INDEX|the app]].
 

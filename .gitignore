@@ -41,3 +41,7 @@ train/.venv39/
 train/__pycache__/
 train/data/
 .playwright-mcp/
+
+# wrangler and secrets
+.wrangler/
+.dev.vars

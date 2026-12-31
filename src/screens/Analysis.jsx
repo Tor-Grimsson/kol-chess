@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ChessBoard, ChessControlsProvider, ChessDeskSet, ChessMoveStrip, ChessPanelRow, ChessPhoneBoard, ChessPhoneSet, ChessPlayerBar, GameArchiveOverlay, GamePaste, NotationPanel, PiecePalette, clocksAt, useChessControls, useChessKeyboardShortcuts } from '../chess/index.js'
-import { Button, ButtonSplit, CommandOverlay, EditorShell, Input, LabeledControl, LabeledControlSection, LeftRail, Menu, MenuDropdown, RailResize, Switch, TabsRow, Text } from '@kolkrabbi/kol-component'
+import { ChessBoard, ChessControlsProvider, ChessDeskSet, ChessMoveStrip, ChessPanelRow, ChessPhoneBoard, ChessPhoneSet, ChessPlayerBar, GamePaste, NotationPanel, PiecePalette, clocksAt, useChessControls, useChessKeyboardShortcuts } from '../chess/index.js'
+import { Button, ButtonSplit, CommandOverlay, ChassisEditor, Input, LabeledControl, LabeledControlSection, LeftRail, Menu, MenuDropdown, Switch, TabsRow, Text, Toggle, copyText } from '@kolkrabbi/kol-component'
 import * as chessData from '../data/sample-games.js'
 import { EngineProvider, useEngineState } from '../engine/EngineContext'
 import { EngineTab, OpeningStrip } from '../engine/AnalysisPanel'
@@ -9,11 +9,12 @@ import GameReview from '../engine/ReviewPanel'
 import OpeningAutopsy from '../insights/OpeningAutopsy'
 import { capturedFrom } from '../lib/captured.js'
 import { takeQueuedGame } from '../lib/gameHandoff'
-import { dateOf, openingOf, titleOf, useGames, usePgn } from '../lib/games.js'
+import { typing } from '../lib/keys.js'
+import { dateOf, matchGames, openingOf, titleOf, useGames, usePgn } from '../lib/games.js'
 import { PhoneScreen, PhoneWindowRail, PhoneStack, PhoneTable, PhoneTabs } from '@kolkrabbi/kol-shell'
 import { setPref, usePrefs } from '../lib/prefs.js'
 import { formatClock } from '../play/timeControls.js'
-import { SCREENS, useBoardSettings, useFrame, useOwnFoot, useScreenMenus } from './Frame.jsx'
+import { useBoardSettings, useFrame, useOwnFoot, useScreenMenus } from './Frame.jsx'
 import { gameColumns } from './GameRow.jsx'
 import Explore from './Explore.jsx'
 import { AnalysisRail, SameOpening } from './BoardRails.jsx'
@@ -34,7 +35,6 @@ function Screen({ onGame }) {
   const { games: archived } = useGames()
   const games = archived ?? SAMPLES
   const { state } = useLocation()
-  const [archive, setArchive] = useState(false)
   const [paste, setPaste] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [fileOpen, setFileOpen] = useState(false)
@@ -48,7 +48,6 @@ function Screen({ onGame }) {
   const boardSettings = useBoardSettings()
   const navigate = useNavigate()
   const [rail, setRail] = useState(null)
-  const [rest, setRest] = useState('half')
   const { left: leftOpen, right: rightOpen } = prefs.boardRails
   const showRail = (side, open) => setPref('boardRails', (held) => ({ ...held, [side]: open }))
   const openCell = (value) => {
@@ -62,8 +61,6 @@ function Screen({ onGame }) {
     setReviewing(open && tab === 'review')
     if (open && (tab === 'engine' || tab === 'review')) setTab('moves')
   }
-  const underBoard = useRef(null)
-  const topBar = useRef(null)
   useOwnFoot(phone)
   useChessKeyboardShortcuts()
 
@@ -78,7 +75,7 @@ function Screen({ onGame }) {
 
   useEffect(() => {
     const down = (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, [contenteditable="true"]')) return
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return
       if (e.key === 'g' || e.key === 'G') { e.preventDefault(); setFinder(true) }
     }
     window.addEventListener('keydown', down)
@@ -88,7 +85,6 @@ function Screen({ onGame }) {
   const [picks, setPicks] = useState(PICKS)
   const wanted = useRef(null)
   const load = async (picked) => {
-    setArchive(false)
     wanted.current = picked
     await chessData.loadPgn(picked)
     if (wanted.current !== picked || !picked.pgn) return
@@ -98,11 +94,11 @@ function Screen({ onGame }) {
   const game = c.positionOnly ? null : c.selectedGame
   const name = game ? titleOf(game) : 'Position'
   const rename = (text) => { if (text !== name) setPref('names', (names) => ({ ...names, [game.id]: text })) }
-  const copyPgn = () => navigator.clipboard?.writeText(c.getPgnWithVariations())
+  const copyPgn = () => copyText(c.getPgnWithVariations()).catch(() => {})
   const newGame = () => navigate(path('play'), { state: { act: 'new', at: Date.now() } })
   const fileRows = [
     { label: 'New game', icon: 'plus', run: newGame },
-    { label: 'Open game', icon: 'folder', run: () => setArchive(true) },
+    { label: 'Open game', icon: 'folder', run: () => setFinder(true) },
     { label: 'Paste game', icon: 'edit', run: () => setPaste(true) },
     { label: 'Copy PGN', icon: 'copy', run: copyPgn },
     { label: 'Flip board', icon: 'refresh', shortcut: 'F', run: c.toggleOrientation },
@@ -112,9 +108,8 @@ function Screen({ onGame }) {
     { label: 'View', submenu: [[{ label: 'Flip board', icon: 'refresh', shortcut: 'F', run: c.toggleOrientation }, { label: leftOpen ? 'Hide the left rail' : 'Show the left rail', icon: 'panel-left', shortcut: '[', run: () => showRail('left', !leftOpen) }, { label: rightOpen ? 'Hide the right rail' : 'Show the right rail', icon: 'panel-right', shortcut: ']', run: () => showRight(!rightOpen) }]] },
   ])
 
-  const q = find.trim().toLowerCase()
   const gameRow = (g) => ({ id: g.id, label: titleOf(g), hint: openingOf(g) || dateOf(g), icon: 'chess-pawn', run: () => load(g) })
-  const found = finder && q ? games.filter((g) => titleOf(g).toLowerCase().includes(q) || String(openingOf(g) ?? '').toLowerCase().includes(q)).slice(0, 50).map(gameRow) : []
+  const found = finder && find.trim() ? matchGames(games, find).slice(0, 50).map(gameRow) : []
   const pickable = useMemo(() => (game ? [game, ...games.filter((g) => g.id !== game.id)] : games).slice(0, picks).map((g) => ({ value: g.id, label: titleOf(g) })), [game, games, picks, prefs.names])
   const morePicks = ({ target: t }) => { if (picks < games.length && t.scrollHeight - t.scrollTop - t.clientHeight < t.clientHeight) setPicks(picks + PICKS) }
   const closeFinder = () => { setFinder(false); setFind('') }
@@ -131,7 +126,6 @@ function Screen({ onGame }) {
   )
 
   const left = (
-    <RailResize token="kol-kolbox-rail-left" side="left">
       <LeftRail variant="editor"
         onCollapse={() => showRail('left', false)}
         shortcuts={{ minimize: '[' }}
@@ -148,7 +142,6 @@ function Screen({ onGame }) {
           { id: 'opening', label: 'This opening', children: <SameOpening game={game} games={games} onLoad={load} /> },
         ] : []}
       />
-    </RailResize>
   )
 
   const white = game ? (game.playerColor === 'black' ? game.opponent : game.player) : null
@@ -226,7 +219,6 @@ function Screen({ onGame }) {
   )
 
   const transport = (
-    <>
       <div data-b-region="playback" className="flex select-none gap-1">
         <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="skip-start" aria-label="First move" disabled={c.moveIndex <= 0} onClick={c.goToStart} />
         <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="step-back" aria-label="Step back" disabled={c.moveIndex <= 0} onClick={c.stepBackward} />
@@ -234,7 +226,6 @@ function Screen({ onGame }) {
         <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="step-forward" aria-label="Step forward" disabled={c.moveIndex >= c.snapshots.length - 1} onClick={c.stepForward} />
         <Button variant="primary" size="md" className="min-w-0 flex-1" iconOnly="skip-end" aria-label="Last move" disabled={c.moveIndex >= c.snapshots.length - 1} onClick={c.goToEnd} />
       </div>
-    </>
   )
 
 
@@ -260,14 +251,13 @@ function Screen({ onGame }) {
       <CommandOverlay open={finder} onClose={closeFinder} query={find} onQueryChange={setFind} results={found}
         suggestions={finder ? games.slice(0, 20).map(gameRow) : []} onSelect={(row) => row.run?.()}
         placeholder="Find a game by name or opening…" selectLabel="Load game" aria-label="Find a game" />
-      <GameArchiveOverlay open={archive} onClose={() => setArchive(false)} chessData={chessData} onGameLoad={load} />
     </>
   )
 
   if (phone) {
     const shut = () => { setRail(null); setPaste(false); setFind('') }
     const pick = (g) => { load(g); shut() }
-    const hits = (q ? games.filter((g) => titleOf(g).toLowerCase().includes(q) || String(openingOf(g) ?? '').toLowerCase().includes(q)) : games).slice(0, 50)
+    const hits = matchGames(games, find).slice(0, 50)
     const shown = paste ? 'paste' : rail
     const first = c.moveIndex <= 0, last = c.moveIndex >= c.snapshots.length - 1
     const steps = [
@@ -328,7 +318,7 @@ function Screen({ onGame }) {
   }
 
   return (
-    <EditorShell docked
+    <ChassisEditor docked resizable
       left={left}
       right={<AnalysisRail reviewing={reviewing} onReview={() => setReviewing(true)} onHide={() => showRight(false)} />}
       leftHidden={!leftOpen}
@@ -349,21 +339,21 @@ function Screen({ onGame }) {
             <>
               <Button iconOnly="plus" aria-label="New game" onClick={newGame} />
               <Button iconOnly="copy" aria-label="Copy PGN" onClick={copyPgn} />
-              <Button iconOnly="folder" aria-label="Open game" onClick={() => setArchive(true)} />
+              <Button iconOnly="folder" aria-label="Open game" onClick={() => setFinder(true)} />
               <Button iconOnly="search" aria-label="Find a game" onClick={() => setFinder(true)} />
             </>
           )}
           actionsEnd={(
             <>
               <Button iconOnly="refresh" aria-label="Flip board" onClick={c.toggleOrientation} />
-              <Button iconOnly="edit" aria-label="Setup position" aria-pressed={c.isEditMode} className={c.isEditMode ? 'kol-btn-pressed' : ''} onClick={c.toggleEditMode} />
+              <Toggle icon="edit" label="Setup position" pressed={c.isEditMode} onChange={c.toggleEditMode} />
             </>
           )}
         >
           {board}
         </ChessDeskSet>
       {overlays}
-    </EditorShell>
+    </ChassisEditor>
   )
 }
 

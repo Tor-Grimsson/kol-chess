@@ -1,8 +1,9 @@
 import { Fragment, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BrowserTopBar, CatalogFrame, HomeSections, PhoneListRow, PhonePage, PhoneSection, PhoneStrip } from '@kolkrabbi/kol-shell'
+import { CatalogFrame, HomeSections, PhoneListRow, PhonePage, PhoneSection, PhoneStrip } from '@kolkrabbi/kol-shell'
 import { ChessGameCard, ChessRatingTile, TIME_CLASS_ICON } from '../chess/index.js'
-import { Avatar, Badge, Button, ButtonBase, CardSection, Divider, MobileSectionHeader, Table, Text, ToggleGroup } from '@kolkrabbi/kol-component'
+import { Avatar, Badge, Button, ButtonBase, CardSection, Divider, Menu, Table, Text, ToggleGroup } from '@kolkrabbi/kol-component'
+import { IconLoader } from '@kolkrabbi/kol-icons'
 import { getManifest } from '../data/sample-games.js'
 import { queueGame } from '../lib/gameHandoff'
 import { dateOf, useGames, usePgn } from '../lib/games.js'
@@ -11,7 +12,8 @@ import { HOW_TOS } from '../docs/pages.js'
 import { diagnose } from '../insights/diagnose.js'
 import { initialsOf } from '../play/opponents.js'
 import { useFrame } from './Frame.jsx'
-import ChessHomeRail, { PLAYER } from './ChessHomeRail.jsx'
+import HomeTopBar from './HomeTopBar.jsx'
+import ChessHomeRail, { PLAYER, useAccountChip } from './ChessHomeRail.jsx'
 import { finalFen } from './Games.jsx'
 import { GameBoard } from './GameRow.jsx'
 
@@ -33,6 +35,18 @@ const Tile = ({ game, label, verb, onClick }) => {
       <Text as="p" variant="row" ink="strong" className="truncate">{label}</Text>
       <Button variant="primary" size="xs" className="w-full" onClick={onClick}>{verb}</Button>
     </div>
+  )
+}
+
+const PhoneAccount = () => {
+  const { account, accountMenu } = useAccountChip()
+  return (
+    <Menu aria-label="Account" align="end" onSelect={(r) => r.run?.()} groups={accountMenu}
+      trigger={({ open, props }) => (
+        <ButtonBase hover={false} aria-label="Account" aria-expanded={open} {...props} data-account>
+          <Avatar initial={account.initial?.toUpperCase() ?? <IconLoader name="user" size={16} />} src={account.picture} size="md" data-type-free />
+        </ButtonBase>
+      )} />
   )
 }
 
@@ -70,7 +84,7 @@ export default function Home() {
 
   if (frame.phone) {
     return (
-      <PhonePage title="Home" bleed end={<Avatar initial={initialsOf(PLAYER)} size="md" data-type-free />}>
+      <PhonePage title="Home" bleed end={<PhoneAccount />}>
         <HomeSections phone sections={[{ title: 'Start', presses: [
           { label: 'New game', icon: 'plus', onClick: () => go('play', { act: 'new' }) },
           { label: 'Paste game', icon: 'edit', onClick: () => go('analysis', { act: 'paste' }) },
@@ -95,16 +109,7 @@ export default function Home() {
   return (
     <div className="h-dvh">
       <CatalogFrame sidebar={<ChessHomeRail at="" games={games} byId={byId} onLoad={load} />}>
-        <BrowserTopBar
-          nav={{ back: window.history.state?.idx > 0 ? () => navigate(-1) : undefined, forward: () => navigate(1) }}
-          crumbs={['Home']}
-          actions={(
-            <>
-              <Button size="md" radius="full" iconLeft="plus" onClick={() => go('play', { act: 'new' })} data-create-pill="new">New game</Button>
-              <Button size="md" radius="full" iconLeft="edit" onClick={() => go('analysis', { act: 'paste' })} data-create-pill="paste">Paste game</Button>
-            </>
-          )}
-        />
+        <HomeTopBar crumbs={['Home']} />
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-[var(--kol-content-canvas)] flex-col gap-6 px-8 py-6">
             <header className="flex items-center justify-between gap-4">

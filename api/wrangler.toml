@@ -1,0 +1,21 @@
+# kol-chess-api: the server beside the app, which is on Vercel and cannot hold a database. Deploy: `pnpm api:deploy`.
+name = "kol-chess-api"
+main = "src/index.js"
+compatibility_date = "2026-10-06"
+
+# the custom domain: wrangler makes the DNS record on deploy
+routes = [{ pattern = "chess-api.kolkrabbi.io", custom_domain = true }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kol-chess"
+database_id = "6a7d932e-8933-4258-831f-9081cb0d932b"
+
+# the accounts are fxr's
+[[services]]
+binding = "ACCOUNTS"
+service = "kol-fxr-api"
+
+[vars]
+# the pages that may call it; localhost and 127.0.0.1 on any port always may
+ALLOWED_ORIGINS = "https://chess.kolkrabbi.io"

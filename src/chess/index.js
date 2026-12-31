@@ -1,22 +1,9 @@
 
-export { default as ChessAnalysisLayout } from './apparatus/ChessAnalysisLayout.jsx'
 export { default as ChessBoard, BOARD_THEMES } from './apparatus/ChessBoard.jsx'
-export { default as ChessBoardWithControls } from './apparatus/ChessBoardWithControls.jsx'
-export { default as ChessBoardWithSidebar } from './apparatus/ChessBoardWithSidebar.jsx'
-export { default as ChessBoardFullscreen } from './apparatus/ChessBoardFullscreen.jsx'
-export { default as ChessSidebar } from './apparatus/ChessSidebar.jsx'
-export { default as GameArchiveTable } from './apparatus/GameArchiveTable.jsx'
-export { default as GameArchiveOverlay } from './apparatus/GameArchiveOverlay.jsx'
 export { default as NotationPanel } from './apparatus/NotationPanel.jsx'
-export { default as PlaybackControls } from './apparatus/PlaybackControls.jsx'
-export { default as VariationTree } from './apparatus/VariationTree.jsx'
-export { default as AlternativeControlsMock } from './apparatus/AlternativeControlsMock.jsx'
 
-export { default as SetupPanel } from './apparatus/SetupPanel.jsx'
 export { default as PiecePalette } from './apparatus/PiecePalette.jsx'
-export { default as GamePicker } from './apparatus/GamePicker.jsx'
 export { default as GamePaste } from './apparatus/GamePaste.jsx'
-export { default as MaterialSummary } from './apparatus/MaterialSummary.jsx'
 export { default as ChessEval } from './apparatus/ChessEval.jsx'
 export { default as ChessOpeningStrip } from './apparatus/ChessOpeningStrip.jsx'
 export { default as ChessReviewSummary } from './apparatus/ChessReviewSummary.jsx'
@@ -38,7 +25,6 @@ export { default as useChessKeyboardShortcuts } from './apparatus/useChessKeyboa
 
 export { default as ChessPiece } from './ChessPiece.jsx'
 
-export { default as ChessHero } from './dashboards/ChessHero.jsx'
 
 export { ChessControlsProvider, useChessControls, createSnapshotsFromPgn } from './context/ChessControlsContext.jsx'
 

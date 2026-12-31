@@ -77,7 +77,7 @@ Nothing.
 
 ## Parts
 
-`EditorShell`, `LeftRail`, `TabsRow` (`cell`), `Menu` (the gear), `LabeledControlSection`, `LabeledControl`, `RailAct`, `Input`, `TreeRow` (an opponent), `Button` (a time control), `MenuDropdown`, `ControlSlider`, `Badge`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `NotationPanel` and `ChessBoard`. `ChessDeskSet` lays the set out. On mobile: `ChessPhoneSet`, and kol-shell's `PhonePage`, `PhoneTopBar`, `PhoneRail`, `PhoneRailPage` and `PhoneRow`, laid out by `src/play/NewGamePhone.jsx`.
+`ChassisEditor`, `LeftRail`, `TabsRow` (`cell`), `Menu` (the gear), `LabeledControlSection`, `LabeledControl`, `RailAct`, `Input`, `TreeRow` (an opponent), `Button` (a time control), `MenuDropdown`, `ControlSlider`, `Badge`, `Text`, and the app's own `ChessDeskSet` (on `ChessBoardSet`), `ChessPlayerBar`, `NotationPanel` and `ChessBoard`. `ChessDeskSet` lays the set out. On mobile: `ChessPhoneSet`, and kol-shell's `PhonePage`, `PhoneTopBar`, `PhoneRail`, `PhoneRailPage` and `PhoneRow`, laid out by `src/play/NewGamePhone.jsx`.
 
 ## Keys
 

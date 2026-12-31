@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BrowseBar, BrowserTopBar, CatalogFrame, CatalogSearch, PhoneCaption, PhoneCard, PhoneChips, PhonePage, PhoneStack, PhoneTable, PhoneTabs } from '@kolkrabbi/kol-shell'
-import { Button, ButtonBase, ContentCard, Input, RailFile, TabsRow, Text } from '@kolkrabbi/kol-component'
+import { BrowseBar, CatalogFrame, CatalogSearch, PhoneCaption, PhoneCard, PhoneChips, PhonePage, PhoneStack, PhoneTable, PhoneTabs } from '@kolkrabbi/kol-shell'
+import { Button, ButtonBase, ContentCard, Input, RailFile, TabsRow, Text, copyText } from '@kolkrabbi/kol-component'
 import { ChessHoverBoard } from '../chess/index.js'
 import { queueGame } from '../lib/gameHandoff'
 import { finalFen } from '../lib/finalFen.js'
-import { dateOf, kindOf, openingOf, titleOf, useGames } from '../lib/games.js'
+import { dateOf, kindOf, matchGames, openingOf, titleOf, useGames } from '../lib/games.js'
 import { setPref, toggleStar, usePrefs } from '../lib/prefs.js'
 import { RESULT_LABEL, useChessSearch } from '../lib/search.js'
 import { useFrame } from './Frame.jsx'
 import ChessHomeRail from './ChessHomeRail.jsx'
+import HomeTopBar from './HomeTopBar.jsx'
 import GameFields from './GameFields.jsx'
 import GameRow, { GameCard, gameColumns } from './GameRow.jsx'
 
@@ -43,7 +44,7 @@ export default function Games() {
 
   const load = (game) => { if (!game) return; queueGame(game); navigate(frame.path('analysis')) }
   const review = (game) => { queueGame(game); navigate(frame.path('analysis'), { state: { act: 'review', at: Date.now() } }) }
-  const copyPgn = (game) => navigator.clipboard?.writeText(game?.pgn ?? '')
+  const copyPgn = (game) => copyText(game?.pgn).catch(() => {})
 
   const pointAt = (game, e) => setPointed({ game, row: e.currentTarget.closest('.kol-table-row') })
 
@@ -68,8 +69,7 @@ export default function Games() {
   const isStarred = railGame && starred.includes(railGame.id)
 
   if (frame.phone) {
-    const words = typed.trim().toLowerCase()
-    const found = results.items.flatMap((i) => i.game ?? []).filter((g) => (result === 'all' || g.playerResult === result) && (!words || `${g.opponent?.username} ${openingOf(g) ?? ''}`.toLowerCase().includes(words)))
+    const found = matchGames(results.items.flatMap((i) => i.game ?? []), typed).filter((g) => result === 'all' || g.playerResult === result)
     const held = found.filter((g) => isKind(g, kind))
     const [now] = results.sorts.filter((s) => s.value === results.sort)
     return (
@@ -98,16 +98,7 @@ export default function Games() {
   return (
     <div className="h-dvh">
       <CatalogFrame sidebar={<ChessHomeRail at="games" games={games} byId={byId} onLoad={load} />}>
-        <BrowserTopBar
-          nav={{ back: window.history.state?.idx > 0 ? () => navigate(-1) : undefined, forward: () => navigate(1) }}
-          crumbs={[find.state.q ? 'Search results' : 'Games']}
-          actions={(
-            <>
-              <Button size="md" radius="full" iconLeft="plus" onClick={() => navigate(frame.path('play'), { state: { act: 'new', at: Date.now() } })} data-create-pill="new">New game</Button>
-              <Button size="md" radius="full" iconLeft="edit" onClick={() => navigate(frame.path('analysis'), { state: { act: 'paste', at: Date.now() } })} data-create-pill="paste">Paste game</Button>
-            </>
-          )}
-        />
+        <HomeTopBar crumbs={[find.state.q ? 'Search results' : 'Games']} />
         {games ? (
           <>
           <GameFields games={items.flatMap((i) => i.game ?? [])} />

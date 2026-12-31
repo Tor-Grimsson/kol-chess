@@ -7,6 +7,12 @@ export const ALL = 'all'
 export const NO_FILTER = { result: ALL, colour: ALL, timeClass: ALL, month: ALL, from: ALL, to: ALL, days: ALL, rated: false }
 
 /** A game's name: the one he gave it, else its two players. */
+/** The games whose name or opening holds the words, all of them with no words. */
+export const matchGames = (games, words) => {
+  const q = words.trim().toLowerCase()
+  return q ? games.filter((g) => `${titleOf(g)} ${g.opponent?.username ?? ''} ${openingOf(g) ?? ''}`.toLowerCase().includes(q)) : games
+}
+
 export const titleOf = (game) => prefOf('names')[game?.id] ?? (game?.player ? `${game.player.username} vs ${game.opponent?.username}` : game?.id?.replace(/^opening:/, '') ?? 'Untitled')
 
 export const openingOf = (game) => {

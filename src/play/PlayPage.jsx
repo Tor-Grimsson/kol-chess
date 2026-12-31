@@ -16,6 +16,18 @@ export const ENGINE_ELOS = [1320, 1500, 1700, 1900, 2100, 2400, 2800]
 export const OPP_BANDS = [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900]
 export const TIME_CLASSES = ['bullet', 'blitz', 'rapid', 'daily']
 
+/** The bot's tuning fields, once, for the desk's rail and the mobile window. The first four are his own model's alone. */
+export const tuneRows = (draft, tune) => [
+  ...(draft.opponentKey === 'me' ? [
+    { label: 'Era', value: tune.year, options: [ANY, ...YEARS].map((v) => ({ value: v, label: v === ANY ? 'All years' : v })), onChange: tune.setYear },
+    { label: 'Rating band', value: tune.band, options: [ANY, ...BANDS].map((v) => ({ value: String(v), label: v === ANY ? 'Whole career' : String(v) })), onChange: tune.setBand },
+    { label: 'Against opponents rated', value: tune.oppBand, options: [ANY, ...OPP_BANDS].map((v) => ({ value: String(v), label: v === ANY ? 'Anyone' : `${v} ± 50` })), onChange: tune.setOppBand },
+    { label: 'Time class', value: tune.timeClass, options: [ANY, ...TIME_CLASSES].map((v) => ({ value: v, label: v === ANY ? 'Any' : v })), onChange: tune.setTimeClass },
+  ] : []),
+  { label: `Sharpness, ${tune.sharpness}`, slider: { min: 0, max: 4, step: 1, value: tune.sharpness, onChange: tune.setSharpness } },
+  { label: 'Engine strength, out of book', value: tune.engineElo, options: ENGINE_ELOS.map((e) => ({ value: String(e), label: `${e} Elo` })), onChange: (v) => tune.setEngineElo(Number(v)) },
+]
+
 const DEFAULT_SETTINGS = { opponentKey: 'me', colour: 'white', controlId: 'Unlimited' }
 
 const MODEL_TEMPERATURE = 0.9

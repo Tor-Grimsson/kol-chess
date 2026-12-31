@@ -6,7 +6,6 @@ import { useChessControls } from '../context/ChessControlsContext.jsx'
  * Space toggles playback, Home/End jump, F flips orientation. Skips events
  * from inputs/textareas. Call once from whatever composes the rail.
  *
- * Extracted from AlternativeControlsMock (0.5.2).
  */
 export default function useChessKeyboardShortcuts() {
   const {

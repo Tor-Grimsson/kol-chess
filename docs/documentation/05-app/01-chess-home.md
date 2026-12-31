@@ -3,7 +3,7 @@ title: Chess home
 type: reference
 status: active
 created: 2026-12-15
-updated: 2026-12-29
+updated: 2026-12-31
 description: The start
 sources:
   - node_modules/@kolkrabbi/kol-shell/src/PhonePage.jsx
@@ -37,14 +37,14 @@ The frame's own rules are on the Chassis page of kol-ds-ui's docs.
 
 | Region | Here it holds |
 |---|---|
-| Home rail | the title menu, the search field, every screen (Docs with its two pages under it), Settings, Starred, the player at the foot |
+| Home rail | the title menu, the search field, every screen (Docs with its two pages under it), Settings, Starred, the account at the foot: its name, picture and menu, or Not signed in and Sign in… |
 | Top bar | Back, Forward, the path, New game and Paste game |
 | Canvas | the Play card (its three boards stand under the presses where the card is narrower than 672, as on a tablet held sideways), the latest game, the next lesson (the first how-to of Docs; it opens `/docs/database/lessons` at that chapter), the top insight, Game history and Stats |
 | Switcher | none |
 
 ## Host
 
-Nothing; the games come from `lib/games.js`.
+The games come from `lib/games.js`, the account from `lib/account.js`.
 
 ## Parts
 
@@ -60,7 +60,7 @@ The field searches everything: games and players. See [[02-games|Games]].
 
 ## Mobile
 
-A list screen: the large title Home with the account's avatar at its right, the places bar at the foot, Home lit.
+A list screen: the large title Home with the account's avatar at its right (a press opens the account's menu), the places bar at the foot, Home lit.
 
 | From the top | Holds |
 |---|---|

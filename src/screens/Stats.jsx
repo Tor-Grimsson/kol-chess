@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { EditorShell, LeftRail, RailResize, Text, TreeRow } from '@kolkrabbi/kol-component'
+import { ChassisEditor, LeftRail, Text, TreeRow } from '@kolkrabbi/kol-component'
 import { PageDocked, PhonePage } from '@kolkrabbi/kol-shell'
 import { HEAD_TILES, STAT_SECTIONS, StatsDashboard, StatsOverview, StatsPhone, statsSpan } from '../stats/StatsPage.jsx'
 import { computeOverview, computeScopes, computeStats } from '../stats/aggregate'
@@ -23,7 +23,6 @@ export default function Stats() {
   const overview = useMemo(() => (filtered && timeClass ? computeOverview(games, filtered, filterGames(filtered, { ...NO_FILTER, colour }), timeClass) : null), [games, filtered, colour, timeClass])
 
   const left = (
-    <RailResize token="kol-kolbox-rail-left" side="left">
       <LeftRail variant="editor"
         file={<span className="truncate">Statistics</span>}
         place={stats ? statsSpan(stats) : error ?? (games ? 'No games match.' : 'Loading the full archive…')}
@@ -35,7 +34,6 @@ export default function Stats() {
           </div>
         ) }]}
       />
-    </RailResize>
   )
 
   const page = (
@@ -61,7 +59,7 @@ export default function Stats() {
   }
 
   return (
-    <EditorShell docked left={left}>
+    <ChassisEditor docked resizable left={left}>
       <PageDocked title="Statistics" data-b-region="stats"
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -71,6 +69,6 @@ export default function Stats() {
         }>
         {page}
       </PageDocked>
-    </EditorShell>
+    </ChassisEditor>
   )
 }

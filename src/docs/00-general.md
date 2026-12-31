@@ -68,7 +68,7 @@ The moves: one file a month, 106 of them, each game's PGN under its id
 The source: the CSV as it was scraped, kept beside them
 ```
 
-All three are static files on a CDN. There is no server behind this app and no account to sign in to: the browser fetches a file and does the rest itself.
+All three are static files on a CDN. No server stands behind them: the browser fetches a file and does the rest itself. Signing in is optional, and copies only your preferences to your account.
 
 ## What a game holds
 

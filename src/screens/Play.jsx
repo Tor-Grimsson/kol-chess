@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChessBoard, ChessDeskSet, ChessExploreRow, ChessMoveStrip, ChessPhoneSet, ChessPlayerBar, NotationPanel, resolveGameInput } from '../chess/index.js'
-import { Badge, Button, MenuDropdown, TabsRow, EditorShell, LabeledControl, LabeledControlSection, LeftRail, RailResize, Text } from '@kolkrabbi/kol-component'
+import { Badge, Button, ButtonGroup, MenuDropdown, ChassisEditor, LabeledControl, LabeledControlSection, LeftRail, Text } from '@kolkrabbi/kol-component'
 import { PhoneScreen, PhoneWindowRail } from '@kolkrabbi/kol-shell'
 import { useBoardSettings, useFrame, useLiveGame, useOwnFoot } from './Frame.jsx'
 import { ANY, BANDS, ENGINE_ELOS, YEARS, usePlay } from '../play/PlayPage.jsx'
@@ -78,9 +78,6 @@ export default function Play() {
   const navigate = useNavigate()
   const [form, setForm] = useState(false)
   const [sheet, setSheet] = useState(null)
-  const [rest, setRest] = useState('half')
-  const underBoard = useRef(null)
-  const topBar = useRef(null)
   const { clocks, turn, opponent, control, inGame, bookError, setDialogOpen, pickOpponent, theirKey, myKey, fen, myColour, myTurn, over, dests, onMove, pairs, moves, settings, startGame, status, book, bookHere, started, resign, takeback } = p
 
   useEffect(() => {
@@ -121,7 +118,6 @@ export default function Play() {
   const bottom = orientation === myColour ? bar(myKey, 'You') : bar(theirKey, opponent.label)
 
   const left = (
-    <RailResize token="kol-kolbox-rail-left" side="left">
       <LeftRail variant="editor"
         collapsed={collapsed}
         onCollapse={() => setCollapsed(true)}
@@ -129,7 +125,6 @@ export default function Play() {
         place={inGame ? (control.base !== null ? control.id : 'Unlimited') : 'Pick an opponent'}
         sections={[]}
       />
-    </RailResize>
   )
 
   const panel = (
@@ -203,21 +198,19 @@ export default function Play() {
   }
 
   return (
-    <EditorShell docked left={left}>
+    <ChassisEditor docked resizable left={left}>
         <ChessDeskSet settings={boardSettings} top={top} bottom={bottom} cells={CELLS} cell={tab} onCell={setTab}
           panel={panel}
           actions={<Button iconOnly="grid" aria-label="Analysis" onClick={toBoard} />}
           actionsEnd={<Button iconOnly="refresh" aria-label="Flip board" onClick={() => setFlip((f) => !f)} />}
           foot={(
-            <>
-              <div className="flex gap-1">
-                <Button variant="primary" size="md" className="min-w-0 flex-1" iconLeft="flag" disabled={over || !started} onClick={resign}>Resign</Button>
-                <Button variant="primary" size="md" className="min-w-0 flex-1" iconLeft="step-back" disabled={!started || over} onClick={takeback}>Takeback</Button>
-              </div>
-            </>
+            <ButtonGroup columns={2}>
+              <Button variant="primary" size="md" iconLeft="flag" disabled={over || !started} onClick={resign}>Resign</Button>
+              <Button variant="primary" size="md" iconLeft="step-back" disabled={!started || over} onClick={takeback}>Takeback</Button>
+            </ButtonGroup>
           )}>
           {board}
         </ChessDeskSet>
-    </EditorShell>
+    </ChassisEditor>
   )
 }

@@ -301,7 +301,7 @@ export const StatsDashboard = ({ stats, games, metric, onMetric, onMonth }) => {
         <Card title="Activity"
           controls={<MenuDropdown fused={false} variant="primary" size="xs" ariaLabel="Year" value={year} onChange={setYear} options={years} />}
           footLeft={`busiest: ${monthLabel(stats.activity.busiestMonth?.[0])}, ${(stats.activity.busiestMonth?.[1] ?? 0).toLocaleString()} games`} footRight="games per day">
-          {year && <div className="overflow-x-auto pt-6"><div className="min-w-160"><CalendarHeatmap days={days} end={new Date(Number(year), 11, 31)} color={SERIES} label="games" /></div></div>}
+          {year && <div className="pt-6"><CalendarHeatmap days={days} year={Number(year)} bands="auto" color={SERIES} label="games" /></div>}
         </Card>
       </div>
 
@@ -420,7 +420,7 @@ export const StatsPhone = ({ stats, o, scopes, games = [], all, filter, onChange
         <PhoneCard title="Games per day" data-stat="activity">
           <PhoneStepper label={year} prevLabel="Earlier year" nextLabel="Later year"
             onPrev={at > 0 ? () => setYear(years[at - 1]) : undefined} onNext={at < years.length - 1 ? () => setYear(years[at + 1]) : undefined} />
-          {year && <div className="overflow-x-auto" data-type-free><div className="min-w-160"><CalendarHeatmap days={days} end={new Date(Number(year), 11, 31)} color={SERIES} label="games" /></div></div>}
+          {year && <div data-type-free><CalendarHeatmap days={days} year={Number(year)} bands="auto" color={SERIES} label="games" /></div>}
           <PhoneValueRow label="Busiest month" value={`${monthLabel(stats.activity.busiestMonth?.[0])}, ${(stats.activity.busiestMonth?.[1] ?? 0).toLocaleString()}`} />
         </PhoneCard>
       )}

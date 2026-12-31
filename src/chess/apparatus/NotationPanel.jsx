@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button } from '@kolkrabbi/kol-component'
+import { Button, Skeleton } from '@kolkrabbi/kol-component'
 
 const sidelineMoveLabel = (line, index) => {
   const ply = line.parentPly + 1 + index
@@ -56,10 +56,10 @@ const NotationPanel = ({
 }) => {
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2 px-4 py-2 text-fg-48">
-        <div className="h-3 bg-oq-04 rounded animate-pulse" />
-        <div className="h-3 bg-oq-04 rounded animate-pulse" />
-        <div className="h-3 bg-oq-04 rounded animate-pulse" />
+      <div className="flex flex-col gap-2 px-4 py-2">
+        <Skeleton className="h-3" />
+        <Skeleton className="h-3" />
+        <Skeleton className="h-3" />
       </div>
     )
   }

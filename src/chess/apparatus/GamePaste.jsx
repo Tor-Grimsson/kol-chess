@@ -8,7 +8,7 @@ import { resolveGameInput } from '../utils/resolveGame.js'
  * `ChessControlsProvider externalGame` takes. A URL is looked up in the archive through `chessData`
  * (`loadFullDataset`, `getGamePgnByIdAsync`); a PGN needs no adapter.
  *
- * @param {Object}   chessData  the game-data adapter (the one `GameArchiveTable` takes)
+ * @param {Object}   chessData  the game-data adapter (`src/data/sample-games.js`)
  * @param {Function} onLoad     (game) => void
  * @param {boolean}  [open]     the popover held open by the caller; with it, `onOpenChange(open)` reports each change
  * @param {boolean}  [inline=false]  the form alone, drawn in place and as wide as what holds it (a phone's rail); no button, no popover
